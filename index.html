@@ -618,6 +618,15 @@ header.top .stamp{text-shadow:0 1px 3px #000,0 0 10px rgba(0,0,0,.85)}
 @media (max-width:700px){header.top{background:var(--band)}header.top .brand{min-height:0}header.top .brand::after{display:none}
   .townstrip{display:block;flex:0 0 calc(100% + 32px);width:calc(100% + 32px);max-width:none;height:70px;object-fit:cover;object-position:50% 0;margin:2px -16px -12px}}
 
+/* small last-10 chart under each model look's Why (game page, Props tab; Dec 3) */
+.chart.mini{margin:8px 0 0;max-width:440px}
+.mini-plot{position:relative;height:56px;margin-top:16px;display:flex;gap:4px;border-bottom:1px solid var(--line)}
+.mini-col{flex:1;position:relative;min-width:0;cursor:default}
+.mini-col>i{position:absolute;bottom:0;left:14%;right:14%;border-radius:3px 3px 0 0;min-height:2px}
+.mini-col>i.hit{background:var(--good)}.mini-col>i.miss{background:var(--bad)}.mini-col.ly>i{opacity:.55}
+.mini-col>b{position:absolute;left:50%;transform:translateX(-50%);z-index:2;padding:1px 3px;border-radius:4px;background:var(--surface);font:600 11px/1 var(--body);color:var(--ink);font-variant-numeric:tabular-nums;white-space:nowrap}
+.mini-line{position:absolute;left:0;right:0;border-top:1.5px dashed var(--ink);opacity:.6;z-index:1;pointer-events:none}
+.mini-cap{margin:5px 0 0;font-size:12px;color:var(--muted)}
 </style>
 
 <header class="top">
@@ -1757,15 +1766,27 @@ const live=c=>!c.kickoff||new Date(c.kickoff)>new Date();
 const LOOKCLS={'Strong look':'t1','Look':'t2','Lean':'t3'};
 /* share a pick on X (Nov 22): the game's own page rides along, so its preview picture shows */
 const xShare=(txt,gid)=>`<a class="sharebtn ico" href="https://x.com/intent/post?text=${encodeURIComponent(txt+' 🐺')}&url=${encodeURIComponent(gamePage(slateGame(gid)))}" target="_blank" rel="noopener" aria-label="Share on X" title="Share on X">${SHARE_ICON}</a>`;
+/* a small last-10 chart under each model look's Why on the game page (Dec 3, the owner): the Gunsmith research chart's
+   games, colors and line (green: the pick would have hit, faded: last season), sized for the look card; tap a bar for the game */
+function miniChart(player,stat,line,more){
+  const L=logByName(player); if(!L||line==null) return '';
+  const G=research(L,stat).all.slice(-10); if(G.length<3) return '';
+  const mx=Math.max(line*1.35,...G.map(g=>g.v),1), h=G.filter(g=>more?g.v>line:g.v<line).length, ly=G.some(g=>g.season<S26());
+  const cols=G.map(g=>{ const hit=more?g.v>line:g.v<line, ht=Math.max(g.v,0)/mx*100;
+    return `<span class="mini-col${g.season<S26()?' ly':''}" data-tip="${esc(`${g.gd||'Week '+g.wk} ${oppTxt(g)}${g.sc?' · '+resTxt(g.sc):''}: ${fmtN(g.v)}`)}"><i class="${hit?'hit':'miss'}" style="height:${ht}%"></i><b style="bottom:calc(${ht}% + 3px)">${fmtN(g.v)}</b></span>`; }).join('');
+  return `<div class="chart mini" role="img" aria-label="${esc(`Last ${G.length} games against the line of ${line}: ${h} ${more?'over':'under'}`)}">
+   <div class="mini-plot"><i class="mini-line" style="bottom:${line/mx*100}%"></i>${cols}</div>
+   <p class="mini-cap">Last ${G.length} games vs ${line} · ${h} of ${G.length} ${more?'over':'under'}${ly?' · faded: last season':''}</p></div>`;
+}
 /* the look card's pick line (Nov 22): bigger than the rest, so the pick reads first */
-function gameProps(gid,{title=true}={}){
+function gameProps(gid,{title=true,charts=false}={}){
   const g=slateGame(gid); const looks=(S.d.proplooks||[]).find(x=>x.game_id===gid)?.looks||[];
   const lk=l=>{const more=l.direction==='more'; const thr=more?l.more_at:l.less_at;
     return `<li class="lookrow ${tierBar(l.tag)}"><div class="controls" style="justify-content:space-between"><span><b>${esc(l.player)}</b>${injTag(l.player,l.team)} <span class="muted">${tchip(l.team)}${esc(l.pos)}</span></span><span class="slipwrap">${l.tag?`<span class="pill ${LOOKCLS[l.tag]||''}">${esc(tw(l.tag))}</span>`:''}${slipBtn({name:l.player,team:l.team,pos:l.pos,gid:l.game_id,stat:l.stat,line:l.market_line??l.typical_line,dir:l.market_line!=null?l.dir_mkt:l.direction})}${l.market_line!=null?xShare(`${l.player} ${l.dir_mkt==='more'?'Over':'Under'} ${l.market_line} ${l.label.toLowerCase()}: Coyote's typical game ${typTxt(l.stat,l.proj)}`,l.game_id):''}</span></div>
      ${(()=>{ const mk=l.market_line!=null, up=mk?l.dir_mkt==='more':more, lab=esc(l.label.toLowerCase().replace('tds','TDs'));
        return `<div class="lookpick"><b>${up?'More':'Less'}${mk?` ${l.market_line}`:''}</b> ${lab} · typical game <b>${typTxt(l.stat,l.proj)}</b></div>
        ${mk?chipShort(pickChecks(logByName(l.player),l.stat,l.market_line,l.dir_mkt,l.game_id)):''}<div class="mkrow"><span class="muted">${mk?`Hub ${pct(l.p_mkt,0)}`:`No market line yet · hub ${pct(l.p_at_avg,0)} at ${l.typical_line}`}</span>${mk&&l.p_mkt>=edgeBar()?'<span class="pill good">Clears 2-pick bar</span>':''}${mk?mvTag(l.player,l.stat,l.dir_mkt):''}${buzzTag(l.player,l.team)}</div>`; })()}
-     <details><summary class="note">Why</summary><ul class="reasons">${l.reasons.map(r=>`<li>${esc(r)}</li>`).join('')}</ul></details></li>`;};
+     <details><summary class="note">Why</summary><ul class="reasons">${l.reasons.map(r=>`<li>${esc(r)}</li>`).join('')}</ul></details>${charts?miniChart(l.player,l.stat,l.market_line??l.typical_line,l.market_line!=null?l.dir_mkt==='more':more):''}</li>`;};
   return `${title?`<div class="controls" style="justify-content:space-between"><h3>${esc(g?`${g.away} @ ${g.home}`:gid)}</h3><span class="note">${esc(g?kick(g):'')}</span></div>`:''}
    ${g?gameLeaks(g):''}${looks.length?`<p class="eyebrow">Model looks</p><ul class="looks">${looks.map(lk).join('')}</ul>`:'<p class="note">Not enough games played to project props here.</p>'}`;
 }
@@ -1971,7 +1992,7 @@ VIEWS.game=()=>{
   ${gtabs()}
   ${S.gtab==='props'?`
   ${board?boardSheet(board):''}
-  ${(S.d.proplooks||[]).some(x=>x.game_id===id)||(S.d.propboard||[]).some(x=>x.game_id===id)?`<section class="sheet"><h3>Best props for this game</h3>${gameProps(id,{title:false})}</section>`:''}
+  ${(S.d.proplooks||[]).some(x=>x.game_id===id)||(S.d.propboard||[]).some(x=>x.game_id===id)?`<section class="sheet"><h3>Best props for this game</h3>${gameProps(id,{title:false,charts:true})}</section>`:''}
   ${PACK_ON?packFor(id):''}${shockFor(id)}
   `:S.gtab==='sims'?`
   ${s?`<section class="grid2">
