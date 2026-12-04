@@ -680,6 +680,9 @@ nav.tabs a.feature::before{position:absolute;left:7px;top:11px;width:5px;height:
 .tdgrid{display:grid;grid-template-columns:1fr 1fr;gap:4px 32px}
 @media (max-width:700px){.tdgrid{grid-template-columns:1fr}}
 .tdteam{display:flex;align-items:center;gap:6px;margin:10px 0 0;font:600 16px var(--display)}
+/* Props board Details (Dec 4) */
+.rkrow>.rkmore{grid-column:2/-1;min-width:0;margin-top:-6px}
+.rkrow .rkmore details.lkmore{margin-top:0}
 </style>
 
 <header class="top">
@@ -2554,13 +2557,23 @@ function rankRows(stat,gid){
   return (S.d.projections||[]).filter(r=>r.stat===stat&&!r.backup&&ok(r.game_id)&&(!gid||r.game_id===gid)&&(stat==='anytime_td'?r.p!=null:r.market_line!=null&&r.p_mkt!=null))
     .map(r=>({...r,ch:stat==='anytime_td'?(r.mk??r.p):r.p_mkt})).sort((a,b)=>b.ch-a.ch);
 }
+/* Props board Details (Dec 4, the owner): the game page's look-card dropdown under each row with a books' line */
+function rkMore(r){
+  if(r.stat==='anytime_td'||r.market_line==null) return '';
+  const more=r.dir_mkt==='more', lk=lookFor(r.player,r.stat), side=x=>x==null?null:more?x:1-x;
+  const why=lk?.reasons?.length?lk.reasons:[
+    `Typical game ${typTxt(r.stat,r.proj)} against a line of ${r.market_line}.`,
+    r.market_p_over!=null?`The books give ${more?'More':'Less'} ${pct(side(r.market_p_over),0)} with the vig taken out${r.coyote_p_over_mkt!=null?`; Coyote’s own read says ${pct(side(r.coyote_p_over_mkt),0)}`:''}.`:'',
+    r.mkt_a!=null?`The hub gives the books ${pct(r.mkt_a,0)} of the say, the share that tested best against closing lines on props like this.`:''].filter(Boolean);
+  return `<div class="rkmore">${lkMore({...r,reasons:why},more,true)}</div>`;
+}
 function rankRow(r,i){
   const td=r.stat==='anytime_td', more=td||r.dir_mkt==='more', lk=r.tag?null:lookFor(r.player,r.stat), t0=r.tag||lk?.tag, tg=t0==='Strong look'||t0==='Look'?t0:null;
   const bk=r.market_p_over!=null?(more?r.market_p_over:1-r.market_p_over):null;
   return `<li class="rkrow" data-rkp="${esc(r.player)}" data-rks="${esc(r.stat)}" data-rkl="${td?'':r.market_line}"><span class="rkn">${i+1}</span>
    <div style="min-width:0"><b>${esc(r.player)}</b> <span class="muted">${tchip(r.team)}${esc(r.pos)} vs ${esc(r.opp||'')}</span>${tg?` <span class="pill ${tierCls(tg)}">${esc(tw(tg))}</span>`:''}
     <div class="rkpick">${td?`<b>Anytime TD</b> <span class="muted">· ${tdSub(r)}</span>`:`<b>${more?'More':'Less'} ${r.market_line}</b> ${esc((r.label||'').toLowerCase())} · typical game ${typTxt(r.stat,r.proj)}${bk!=null?` <span class="muted">· books ${pct(bk,0)}</span>`:''}`}</div></div>
-   <span class="rkp${!td&&r.ch>=edgeBar()?' hot':''}">${pct(r.ch,0)}</span></li>`;
+   <span class="rkp${!td&&r.ch>=edgeBar()?' hot':''}">${pct(r.ch,0)}</span>${td?'':rkMore(r)}</li>`;
 }
 function rankSection(){
   const tabs=[['top','Top looks'],...RANK_TABS], st=tabs.some(t=>t[0]===S.rkStat)?S.rkStat:'top', gs=(S.d.slate?.games||[]).filter(g=>g.status==='upcoming'&&(!g.kickoff_utc||new Date(g.kickoff_utc)>new Date()));
@@ -2578,7 +2591,7 @@ document.addEventListener('click',e=>{
   if(t.hasAttribute('data-rk')){ S.rkStat=t.dataset.rk; keepScroll(route); return; }
   if(t.hasAttribute('data-rkg')){ S.rkGame=t.dataset.rkg||null; keepScroll(route); return; }
   if(t.hasAttribute('data-lm')){ e.preventDefault(); S.lmK=t.dataset.lm; S.lmOpen=true; keepScroll(route); return; }
-  if(t.classList.contains('rkrow')&&!e.target.closest('[data-slip],a,button')){
+  if(t.classList.contains('rkrow')&&!e.target.closest('[data-slip],a,button,details')){
     const P=S.d.logs?.players||{}, L=logByName(t.dataset.rkp), id=L&&Object.keys(P).find(k=>P[k]===L);
     if(id){ S.propPlayer=id; S.propStat=t.dataset.rks; S.propLine=t.dataset.rkl?parseFloat(t.dataset.rkl):null; S.glAll=false; location.hash='props'; } }
 });
