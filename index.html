@@ -658,6 +658,24 @@ details.lkmore[open]>summary{margin-bottom:6px}
 .findres{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-direction:column;gap:6px;max-height:60vh;overflow:auto}
 .findres button{all:unset;box-sizing:border-box;display:block;width:100%;padding:11px 12px;border-radius:10px;background:var(--sunk);color:var(--ink);cursor:pointer}
 .findres button:focus-visible{outline:2px solid var(--chalk)}
+/* shorter header (Dec 4, the owner: "the header is too tall") */
+header.top .brand{min-height:72px;padding-block:8px 2px}
+nav.tabs{padding-bottom:6px}
+nav.tabs a{position:relative;padding:4px 10px 3px}
+nav.tabs a.feature{padding-left:17px}
+nav.tabs a.feature::before{position:absolute;left:7px;top:11px;width:5px;height:5px;margin:0}
+@media (max-width:700px){
+  header.top .brand{padding-block:8px 0;row-gap:6px}
+  .brand .right{gap:8px}
+  .brand .themebtn{width:34px;height:34px}
+  .logo{gap:8px}
+  .logo img{width:40px;height:40px;border-radius:8px}
+  .brand h1{font-size:22px}
+  .brand .tagline{font-size:10px}
+  .brand .right .stamp{position:absolute;right:10px;bottom:5px;z-index:1;font-size:11px;color:#f4ead9;text-shadow:0 1px 3px #000,0 0 8px rgba(0,0,0,.9);pointer-events:none}
+  .townstrip{height:54px;margin:0 -16px}
+}
+@media (max-width:359px){.brand h1{font-size:19px}.brand .tagline{letter-spacing:.08em}.brand .right{gap:6px}.brand .themebtn{width:30px;height:30px}.logo img{width:36px;height:36px}}
 </style>
 
 <header class="top">
