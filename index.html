@@ -396,7 +396,7 @@ dialog.morebox{border:0;margin:auto auto 0;width:100%;max-width:100%;border-radi
 .psheet .brand{font:700 11px var(--display);letter-spacing:.16em;text-transform:uppercase;color:#e6a25a}
 .psheet .ttl{font:700 22px var(--display);letter-spacing:.02em;line-height:1.1}
 .psheet select{background:#2a2333;color:#f4ead9;border:1px solid #e6a25a;border-radius:999px;padding:5px 10px;font:600 13px var(--body);max-width:150px}
-.psheet ol.legs{list-style:none;margin:0;padding:0}
+.psheet ol.legs{list-style:none;margin:0;padding:0}.psheet .pcombo{display:grid;grid-template-columns:minmax(0,1fr);gap:4px}.psheet .pcombo .pf{border-top:0;margin-top:0;padding-top:8px}.psheet .pclegs{--lpad:0px}.psheet .pclegs .leg{margin-left:var(--lpad)}@media (min-width:700px){.psheet .pcombo{grid-template-columns:minmax(250px,300px) minmax(0,1fr);gap:24px;align-items:center}.psheet .pcombo .pf{order:-1;padding-top:0}}
 .psheet .leg{position:relative;padding:12px 0 12px 24px;border-top:1px solid #3e3044}
 .psheet .leg:first-child{border-top:0}
 .psheet .leg::before{content:'';position:absolute;left:6px;top:0;bottom:0;width:2px;background:#3e3044}
@@ -530,7 +530,7 @@ details.rsec>summary::after{content:"▾";margin-left:auto;color:var(--muted)}
 details.rsec[open]>summary::after{content:"▴"}
 details.rsec[open]>summary{margin-bottom:8px}
 .rsec>summary b,.rsec>.eyebrow{font-family:var(--display);font-size:16px;letter-spacing:.05em;text-transform:uppercase;color:var(--ink)}
-.rchart text{font-size:15px}.rchart .sm{font-size:12px;fill:var(--muted)}.rchart .lbl{font-size:15px}
+.rchart text{font-size:13px}.rchart .sm{font-size:11px;fill:var(--muted)}.rchart .lbl{font-size:13px}.rchart{max-width:520px}
 .glog td.hitc{color:var(--good);font-weight:700}.glog td.missc{color:var(--bad);font-weight:700}
 .glog tr.grp td{background:var(--sunk);font:600 12px var(--display);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
 .rk{display:inline-block;min-width:34px;text-align:center;border-radius:999px;padding:0 8px;font-weight:700;border:1px solid}
@@ -680,6 +680,14 @@ nav.tabs a.feature::before{position:absolute;left:7px;top:11px;width:5px;height:
 .tdgrid{display:grid;grid-template-columns:1fr 1fr;gap:4px 32px}
 @media (max-width:700px){.tdgrid{grid-template-columns:1fr}}
 .tdteam{display:flex;align-items:center;gap:6px;margin:10px 0 0;font:600 16px var(--display)}
+/* Worth it? (Dec 5) */
+.wverdict{display:flex;align-items:center;justify-content:space-between;gap:10px;border:1px solid currentColor;border-radius:10px;padding:9px 12px;margin-top:12px}
+.wverdict b,.wverdict span{font:700 21px/1 var(--display);white-space:nowrap}
+.wverdict.v-good{color:var(--good);background:color-mix(in srgb,var(--good) 11%,transparent)}
+.wverdict.v-warn{color:var(--warn);background:color-mix(in srgb,var(--warn) 10%,transparent)}
+.wverdict.v-bad{color:var(--bad);background:color-mix(in srgb,var(--bad) 9%,transparent)}
+.psheet .wverdict.v-good{color:#6fca8c}.psheet .wverdict.v-warn{color:#e9b25a}.psheet .wverdict.v-bad{color:#f08068}
+.psheet .pacts+.pacts{margin-top:6px}
 /* Props board Details (Dec 4) */
 .rkrow>.rkmore{grid-column:2/-1;min-width:0;margin-top:-6px}
 .rkrow .rkmore details.lkmore{margin-top:0}
@@ -1866,7 +1874,7 @@ function betCard(c,i){
     <div class="tile"><span class="k">${c.price?'Back per $1':'Per-leg value'}</span><span class="v ${c.value>=1?'good':'bad'}">${val}</span></div></div>
    <ul class="reasons">${c.reasons.slice(0,2).map(r=>`<li>${esc(r)}</li>`).join('')}</ul>
    ${c.reasons.length>2?`<details><summary class="note">More reasons</summary><ul class="reasons">${c.reasons.slice(2).map(r=>`<li>${esc(r)}</li>`).join('')}</ul></details>`:''}
-   <div class="controls" style="justify-content:space-between;margin-top:auto"><p class="note">Price source: ${esc(c.source)}${c.special?` · ${esc(c.special)} line`:''}</p><span class="slipwrap">${c.g?.t==='p'?slipBtn({name:c.g.player,team:c.g.team,gid:c.game_id,stat:c.g.stat,line:c.g.v,dir:c.g.op==='>'?'more':'less'}):''}${shareBtn('best:'+i)}</span></div></div>`;
+   <div class="controls" style="justify-content:space-between;margin-top:auto"><p class="note">Price source: ${esc(c.source)}${c.special?` · ${esc(c.special)} line`:''}</p><span class="slipwrap">${c.g?.t==='p'?slipBtn({name:c.g.player,team:c.g.team,gid:c.game_id,stat:c.g.stat,line:c.g.v,dir:c.g.op==='>'?'more':'less'}):c.g?slipBtn(gameLegOf(c)):''}${shareBtn('best:'+i)}</span></div></div>`;
 }
 VIEWS.bets=()=>{
   const B=S.d.bestbets; if(!B) return '<div class="empty">Best bets have not been built yet.</div>';
@@ -1880,7 +1888,7 @@ VIEWS.bets=()=>{
   ${PACK_ON?`<div id="sec-pack" style="margin-top:28px">${VIEWS.pack()}</div>`:''}
 <section class="sheet" id="sec-safe"><h3>Safest</h3>
    <div class="tbox"><table><thead><tr><th>Pick</th><th>Game</th><th class="r">Chance</th><th class="r">Payout</th><th class="r">Back per $1</th><th>Why</th></tr></thead><tbody>
-   ${showN('safe',B.safest.filter(live),5).map(c=>`<tr style="${tintBg(c.p,.5,.9,14)}"><td><b>${esc(c.label)}</b>${c.special?` <span class="pill turf">${esc(c.special)}</span>`:''}</td><td>${esc(c.matchup)}</td><td class="r">${pct(c.p)}</td><td class="r">${c.price?fx(c.price):'Entry'}</td><td class="r ${c.value>=1?'good':c.value==null?'':'bad'}">${c.value==null?'—':c.price?'$'+c.value.toFixed(2):c.value.toFixed(2)}</td><td class="wrap-cell note">${esc(c.reasons[0]||'')}</td></tr>`).join('')}
+   ${showN('safe',B.safest.filter(live),5).map(c=>`<tr style="${tintBg(c.p,.5,.9,14)}"><td><b>${esc(c.label)}</b>${c.special?` <span class="pill turf">${esc(c.special)}</span>`:''}${c.g&&c.g.t!=='p'?' '+slipBtn(gameLegOf(c)):''}</td><td>${esc(c.matchup)}</td><td class="r">${pct(c.p)}</td><td class="r">${c.price?fx(c.price):'Entry'}</td><td class="r ${c.value>=1?'good':c.value==null?'':'bad'}">${c.value==null?'—':c.price?'$'+c.value.toFixed(2):c.value.toFixed(2)}</td><td class="wrap-cell note">${esc(c.reasons[0]||'')}</td></tr>`).join('')}
    </tbody></table></div>${moreBtn('safe',B.safest.filter(live),5,'picks')}</section>
   <section class="sheet" id="sec-proj"><h3>Every projection</h3><p class="note">What the model expects before you see a line. Compare these to the app: a line well below the range is a More look, well above is a Less look. Ranges cover the middle half of outcomes.</p>
    <div class="controls"><label class="fld" style="flex:1 1 240px">Game<select id="projg">${games.map(g=>`<option value="${esc(g.game_id)}"${g.game_id===S.projGame?' selected':''}>${esc(g.away)} @ ${esc(g.home)} · ${esc(kick(g))}</option>`).join('')}</select></label></div>
@@ -2331,16 +2339,20 @@ VIEWS.props=()=>{
   const pid=S.propPlayer&&logs[S.propPlayer]?S.propPlayer:ids.find(i=>logs[i].name==='Trevor Lawrence')||ids[0];
   S.propPlayer=pid; const L=logs[pid]; const stats=BYPOS[L.pos]||['fantasy_points_ppr'];
   if(!stats.includes(S.propStat)) S.propStat=stats[0];
-  return `<section><p class="kicker">Prop Lab</p><h2 class="sheet-title">Prop calculator</h2><p class="lede">Pick a player, a stat and the app’s line. The calculator projects the stat from this season’s game log (recent games count more), nudges it for the next opponent, and shows the chance of More or Less against what your entry type needs.</p></section>
+  return `<section><p class="kicker">Prop Lab</p><h2 class="sheet-title">Prop calculator</h2></section>
   <section class="sheet"><div class="form">
    <label class="fld" style="grid-column:span 2">Player<select id="pp">${ids.map(i=>`<option value="${esc(i)}"${i===pid?' selected':''}>${esc(lastFirst(logs[i].name))} · ${esc(logs[i].team)} ${esc(logs[i].pos)}</option>`).join('')}</select></label>
    <label class="fld">Stat<select id="ps">${stats.map(k=>`<option value="${k}"${k===S.propStat?' selected':''}>${PSTAT[k]}</option>`).join('')}</select></label>
    <label class="fld">Line<span class="stepper"><button type="button" class="stepb" data-step="-1" aria-label="Lower the line">−</button><input type="number" id="pl" step="0.5" inputmode="decimal"><button type="button" class="stepb" data-step="1" aria-label="Raise the line">+</button></span></label>
    <label class="fld">Pick<select id="pd"><option value="more">More</option><option value="less">Less</option></select></label>
-   <label class="fld">Entry type<select id="pe">${Object.keys(ENTRY).map(k=>`<option value="${k}"${k===(S.entry||'power2')?' selected':''}>${entryName(k)}</option>`).join('')}</select></label>
+   <label class="fld">Price<select id="pk"><option value="entry">Pick'em entry</option><option value="odds"${S.pk==='odds'?' selected':''}>Odds, payout or ¢</option></select></label>
+   <label class="fld" id="pe-wrap">Entry type<select id="pe">${Object.keys(ENTRY).map(k=>`<option value="${k}"${k===(S.entry||'power2')?' selected':''}>${entryName(k)}</option>`).join('')}</select></label>
+   <label class="fld" id="po-wrap" hidden>Your price<input id="po" type="text" autocomplete="off" placeholder="−115, +150, 3x or 52¢" value="${esc(S.po||'')}"></label>
+   <label class="fld" id="pb-wrap" hidden>Boost %<input id="pb" type="number" inputmode="decimal" min="0" step="5" placeholder="0" value="${esc(S.pb||'')}"></label>
   </div>
-  <div id="pout"></div></section>
-  <section id="sec-slip"><div id="slip"></div></section>`;
+  <div id="pout"></div>
+  <div id="sec-slip" style="margin-top:14px"><div id="slip"></div></div>
+  <div id="pout2"></div></section>`;
 };
 AFTER.props=()=>{
   const draw=()=>{
@@ -2351,33 +2363,36 @@ AFTER.props=()=>{
     const xs0=series(L,stat); const base=xs0.length?xs0.reduce((a,b)=>a+b,0)/xs0.length:0;
     if(isNaN(line)){ line=COUNT.has(stat)?(stat==='anytime_td'?0.5:Math.max(0.5,Math.floor(base)+0.5)):Math.round(base*2)/2-0.5+ (base%1>0.5?0.5:0); if(stat==='anytime_td') line=0.5; $('#pl').value=line; }
     const M=propModel(L,stat,line); const xs=M.xs; const more=$('#pd').value==='more'; const p=more?M.pOver:1-M.pOver;
-    const E=ENTRY[$('#pe').value]; S.entry=$('#pe').value; const be=Math.pow(1/E.pay[E.n],1/E.n);
-    const verdict=p>=be+0.03?['good','Edge']:p>=be?['warn','Thin edge']:['bad','No edge'];
-    const R=research(L,stat), cs=pickChecks(L,stat,line,more?'more':'less'), prevOpen=Object.fromEntries($$('#pout details[data-k]').map(d=>[d.dataset.k,d.open]));
+    const E=ENTRY[$('#pe').value]; S.entry=$('#pe').value; const pk=$('#pk').value==='odds'?'odds':'entry'; S.pk=pk; S.po=$('#po').value; S.pb=$('#pb').value;
+    $('#pe-wrap').hidden=pk==='odds'; $('#po-wrap').hidden=pk!=='odds'; $('#pb-wrap').hidden=pk!=='odds';
+    const pbv=Math.max(0,parseFloat(S.pb)||0), dP=pk==='odds'?boosted(priceDec(S.po),pbv):null, be=pk==='odds'?(dP?1/dP:null):Math.pow(1/E.pay[E.n],1/E.n);
+    const bk=bookP(M,stat), pB=bk==null?null:(more?bk:1-bk), rough=farLine(M,stat,line);
+    const evH=!be?null:pk==='odds'?p*dP-1:entryEV(E,Array(E.n).fill(p))-1, evB=!be||pB==null?null:pk==='odds'?pB*dP-1:entryEV(E,Array(E.n).fill(pB))-1;
+    const verdict=worth(evH,evB,rough);
+    const R=research(L,stat), cs=pickChecks(L,stat,line,more?'more':'less'), prevOpen=Object.fromEntries($$('#pout2 details[data-k]').map(d=>[d.dataset.k,d.open]));
     $('#pout').innerHTML=`<div class="tiles" style="margin-top:12px">
       <div class="tile tint-${verdict[0]}"><span class="k">Chance of ${more?'More':'Less'}</span><span class="v ${verdict[0]}">${pct(p)}</span><span class="k">${verdict[1]}</span></div>
       ${stat==='anytime_td'?'':`<div class="tile"><span class="k">Coyote alone</span><span class="v">${pct(more?M.pCoy:1-M.pCoy)}</span><span class="k">${M.mkUsed?'Books':'Your line'} get ${pct(M.aMk,0)} of the say</span></div>`}
     </div>
-    ${cs.length?`${chipRow(cs)}<details class="rsec" data-k="why" style="margin-top:6px"><summary><b>Why these checks</b> <span class="muted">${cs.filter(c=>c.ok).length} of ${cs.length} pass</span></summary><ul class="reasons">${cs.map(c=>`<li><b class="${c.ok?'good':'muted'}">${c.ok?'✓':'✗'} ${esc(c.k)}</b>: ${esc(c.why)}</li>`).join('')}</ul><p class="note">Checks explain a pick. They don’t move the chance above.</p></details>`:''}
-    ${R.all.length?`<div class="rsec"><p class="eyebrow">Research <span class="muted">· ${esc(PSTAT[stat]||stat)} · ${more?'More':'Less'} ${line}</span></p>${researchTiles(R,line,more,M.opp)}${researchChart(R,line,more)}<p class="note">Last ${Math.min(12,R.all.length)} games. Green: the pick would have hit. Faded: last season.</p></div>
-    <details class="rsec" data-k="glog"><summary><b>Game log</b> <span class="muted">${R.all.length} games${R.ly.length?`, ${R.ly.length} from ${S26()-1}`:''}</span></summary>${gameLog(L,stat,R,line,more)}</details>`:''}
-    ${matchupBlock(L,M.opp)}
+    ${be?`<div class="wverdict v-${verdict[0]}"><b>${verdict[1]}</b><span>${sgnP(evH)}</span></div><p class="note" style="margin:6px 0 0">${pk==='odds'?`Needs ${pct(be)} at ${decAm(dP)}${pbv>0?` (with the ${pbv}% boost)`:''}`:`Needs ${pct(be)} a pick for a ${esc($('#pe').selectedOptions[0].text)} at ${E.pay[E.n]}x, if every pick were like this one`}. The hub says ${pct(p)}${pB!=null?`; the books alone ${pct(pB)} (${sgnP(evB)})`:'; no books’ price to check it against'}.${rough?' This line is far from the books’ number, so the chance is rough.':''}</p>`:(pk==='odds'?'<p class="note" style="margin:8px 0 0">Type your app’s price above: odds like −115 or +150, a payout like 3x, or a price in cents like 52¢. Add a profit boost if there is one.</p>':'')}
+    <div class="controls" style="margin-top:12px"><button type="button" class="btn" id="addleg">Add to slip</button></div>`;
+    $('#pout2').innerHTML=`    ${cs.length?`${chipRow(cs)}<details class="rsec" data-k="why" style="margin-top:6px"><summary><b>Why these checks</b> <span class="muted">${cs.filter(c=>c.ok).length} of ${cs.length} pass</span></summary><ul class="reasons">${cs.map(c=>`<li><b class="${c.ok?'good':'muted'}">${c.ok?'✓':'✗'} ${esc(c.k)}</b>: ${esc(c.why)}</li>`).join('')}</ul><p class="note">Checks explain a pick. They don’t move the chance above.</p></details>`:''}
+    ${R.all.length?`<div class="rsec"><p class="eyebrow">Research <span class="muted">· ${esc(PSTAT[stat]||stat)} · ${more?'More':'Less'} ${line}</span></p>${researchTiles(R,line,more,M.opp)}${researchChart(R,line,more)}<p class="note">Last ${Math.min(12,R.all.length)} games. Green: the pick would have hit. Faded: last season.</p></div>`:''}
+    ${softSpots(L,M.opp)}${matchupBlock(L,M.opp)}
     ${propMoves(L,stat)}
     <div class="tiles" style="margin-top:12px">
-      <div class="tile"><span class="k">Needed per leg</span><span class="v">${pct(be)}</span><span class="k">${esc($('#pe').selectedOptions[0].text)} at ${E.pay[E.n]}x</span></div>
+      <div class="tile"><span class="k">${pk==='odds'?'Needs':'Needed per leg'}</span><span class="v">${be?pct(be):'—'}</span><span class="k">${pk==='odds'?(dP?`at ${decAm(dP)}${pbv>0?` with a ${pbv}% boost`:''}`:'Enter your price'):`${esc($('#pe').selectedOptions[0].text)} at ${E.pay[E.n]}x`}</span></div>
       <div class="tile"><span class="k">${stat==='anytime_td'?'Hub’s own read':M.simK?'Projection':'Typical game'}</span><span class="v">${stat==='anytime_td'?pct(M.pCoy):M.simK?M.proj.toFixed(1):typTxt(stat,M.proj)}</span><span class="k">${stat==='anytime_td'&&M.tdRow?.xtd!=null?`Usage worth ${M.tdRow.xtd} TDs · ${M.tdRow.tds} scored`:stat==='anytime_td'||M.simK?`Season avg ${M.avg.toFixed(1)}`:`Average ${M.proj.toFixed(1)} · season ${M.avg.toFixed(1)}`}</span></div>
       ${stat==='anytime_td'?`<div class="tile"><span class="k">Books’ chance</span><span class="v">${M.tdRow?.mk!=null?pct(M.tdRow.mk,0):'—'}</span><span class="k">${M.tdRow?.mk!=null?'Vig removed · this is the chance used':'Not posted yet'}</span></div>`:`<div class="tile"><span class="k">Market line</span><span class="v">${mk?mk.line:'—'}</span><span class="k">${mk?`Median of ${mk.books} book${mk.books===1?'':'s'}${mk.p_over!=null?` · market More ${pct(mk.p_over,0)}`:''}`:'Not posted yet'}</span></div>`}
       <div class="tile"><span class="k">Team implied points</span><span class="v">${M.implied??'—'}</span><span class="k">Season average ${M.ppg??'—'}</span></div>
-    </div>
-<div class="controls"><button type="button" class="btn" id="addleg">Add to slip</button><span class="note">Projection weights recent games more and moves halfway toward the matchup and the team’s implied points. ${stat==='anytime_td'?(M.tdRow?.mk!=null?'For anytime TDs the chance is the books’ own with the vig taken out: on this season’s closing prices it beat the hub’s read, shown beside it. ':''):`The chance mixes Coyote’s own read (${pct(more?M.pCoy:1-M.pCoy)}) with ${M.mkUsed?`the sportsbooks’ consensus (line ${M.mkUsed.line}${M.mkUsed.p_over!=null?`, More ${pct(M.mkUsed.p_over,0)}`:''})`:'your line, taken as a fair market line since the books have none posted'}; the market gets ${pct(M.aMk,0)} of the say, the share that tested best against this season’s closing lines on props like this.`}${M.cxw.length?` This week: ${M.cxw.map(esc).join(' ')} (${M.cxr>1?'+':''}${Math.round((M.cxr-1)*100)}%)`:''}</span></div>`;
-    $$('#pout details[data-k]').forEach(d=>{ if(d.dataset.k in prevOpen) d.open=prevOpen[d.dataset.k]; });
-    $('#glall')?.addEventListener('click',()=>{ S.glAll=true; draw(); const d=$('#pout details[data-k="glog"]'); if(d) d.open=true; });
-    tipify($('#pout'));
+    </div>`;
+    $$('#pout2 details[data-k]').forEach(d=>{ if(d.dataset.k in prevOpen) d.open=prevOpen[d.dataset.k]; });
+    tipify($('#pout')); tipify($('#pout2'));
     $('#addleg').onclick=()=>{ slipAdd([{name:L.name,team:L.team,pos:L.pos,stat,line,dir:more?'more':'less'}]); };
   };
   $('#pp').addEventListener('change',e=>{S.propPlayer=e.target.value;S.propStat=null;S.glAll=false;route();});
   $('#ps').addEventListener('change',e=>{S.propStat=e.target.value;$('#pl').value='';S.glAll=false;draw();});
-  ['#pl','#pd','#pe'].forEach(s=>$(s).addEventListener('input',()=>{draw();drawSlip();}));
+  ['#pl','#pd','#pe','#pk','#po','#pb'].forEach(s=>$(s).addEventListener('input',()=>{draw();drawSlip();}));
   $$('.stepb').forEach(b=>b.addEventListener('click',e=>{ e.preventDefault(); const st=S.propStat||'', step=/passing_yards|pass_rush/.test(st)?5:/yards/.test(st)?2:1, v=parseFloat($('#pl').value)||0;
     $('#pl').value=Math.max(.5,Math.round((v+step*(+b.dataset.step))*2)/2); draw(); drawSlip(); }));
   draw(); drawSlip();
@@ -2387,14 +2402,16 @@ AFTER.props=()=>{
 const SLIPKEY='cc-slip'; S.stake=2;
 function slipLoad(){ try{ const v=JSON.parse(localStorage.getItem(SLIPKEY)||'null');
   if(v&&Array.isArray(v.legs)) S.slip=v.legs.filter(l=>l&&l.name&&l.stat&&l.line!=null).slice(0,6);
-  if(v&&ENTRY[v.entry]) S.entry=v.entry; if(v&&v.stake>0) S.stake=v.stake; }catch(e){} }
-function slipSave(){ try{ localStorage.setItem(SLIPKEY,JSON.stringify({legs:S.slip,entry:S.entry,stake:S.stake})); }catch(e){} }
+  if(v&&ENTRY[v.entry]) S.entry=v.entry; if(v&&v.stake>0) S.stake=v.stake;
+  if(v&&v.mode==='odds') S.slipMode='odds'; if(v&&typeof v.odds==='string') S.slipOdds=v.odds; if(v&&v.boost>0) S.slipBoost=v.boost; }catch(e){} }
+function slipSave(){ try{ localStorage.setItem(SLIPKEY,JSON.stringify({legs:S.slip,entry:S.entry,stake:S.stake,mode:S.slipMode,odds:S.slipOdds,boost:S.slipBoost})); }catch(e){} }
 const slipKey=l=>`${l.name}|${l.stat}`;
 const inSlip=l=>(Array.isArray(l)?l:[l]).every(x=>S.slip.some(y=>slipKey(y)===slipKey(x)&&y.dir===x.dir));
 const SLIP_ICON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span class="sr">Add to slip</span>',
   SLIP_ON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span class="sr">In slip</span>';
 const slipBtn=(leg,label='+ Slip')=>{ const on=inSlip(leg), ico=label==='+ Slip'; return `<button type="button" class="slipadd${on?' in':''}${ico?' ico':''}" data-slip="${esc(JSON.stringify(leg))}" aria-label="Add to prop sheet" title="Add to slip">${ico?(on?SLIP_ON:SLIP_ICON):on?'✓ In slip':esc(label)}</button>`; };
 function slipEnrich(l){
+  if(l.kind==='game'){ const g=slateGame(l.gid); return {kind:'game',name:l.name,stat:'game',line:+l.line,dir:'more',gid:l.gid,g:l.g,matchup:g?`${g.away} @ ${g.home}`:l.matchup||'',kickoff:g?.kickoff_utc||l.kickoff||null}; }
   const L=Object.values(S.d.logs?.players||{}).find(x=>x.name===l.name);
   const o={name:l.name,stat:l.stat,line:+l.line,dir:l.dir==='less'?'less':'more',team:l.team||L?.team||'',pos:l.pos||L?.pos||'',gid:l.gid||null};
   let g=o.gid?slateGame(o.gid):null;
@@ -2445,12 +2462,12 @@ function researchTiles(R,line,more,opp){
 }
 function researchChart(R,line,more){
   const G=R.all.slice(-12); if(!G.length) return '';
-  const W=480,H=210,m={t:24,r:6,b:42,l:6}, mx=Math.max(line*1.35,...G.map(g=>g.v),1), bw=(W-m.l-m.r)/G.length, Y=v=>H-m.b-(H-m.t-m.b)*v/mx;
+  const W=480,H=150,m={t:20,r:6,b:36,l:6}, mx=Math.max(line*1.35,...G.map(g=>g.v),1), bw=(W-m.l-m.r)/G.length, Y=v=>H-m.b-(H-m.t-m.b)*v/mx;
   let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="His last ${G.length} games against the line of ${line}">`;
   G.forEach((g,i)=>{ const x=m.l+i*bw, hit=more?g.v>line:g.v<line, y=Y(g.v);
     s+=`<rect x="${(x+bw*.16).toFixed(1)}" y="${y.toFixed(1)}" width="${(bw*.68).toFixed(1)}" height="${Math.max(2,H-m.b-y).toFixed(1)}" rx="3" fill="${hit?'var(--good)':'var(--bad)'}" opacity="${g.season<S26()?.6:1}" data-tip="${esc(`${g.gd||'Week '+g.wk} ${oppTxt(g)}${g.sc?' · '+resTxt(g.sc):''}: ${fmtN(g.v)}`)}"/>`
      +`<text x="${(x+bw/2).toFixed(1)}" y="${(y-6).toFixed(1)}" text-anchor="middle" class="lbl">${fmtN(g.v)}</text>`
-     +`<text x="${(x+bw/2).toFixed(1)}" y="${H-m.b+17}" text-anchor="middle">${esc(oppTxt(g))}</text><text x="${(x+bw/2).toFixed(1)}" y="${H-m.b+32}" text-anchor="middle" class="sm">${esc(g.gd||'W'+g.wk)}</text>`; });
+     +`<text x="${(x+bw/2).toFixed(1)}" y="${H-m.b+15}" text-anchor="middle">${esc(oppTxt(g))}</text><text x="${(x+bw/2).toFixed(1)}" y="${H-m.b+29}" text-anchor="middle" class="sm">${esc(g.gd||'W'+g.wk)}</text>`; });
   s+=`<line x1="${m.l}" x2="${W-m.r}" y1="${Y(line).toFixed(1)}" y2="${Y(line).toFixed(1)}" stroke="var(--ink)" stroke-width="1.5" stroke-dasharray="6 5" opacity=".65"/></svg>`;
   return `<div class="chart rchart">${s}</div>`;
 }
@@ -2505,6 +2522,12 @@ function leaks(def,limit=6){
   return out.sort((a,b)=>a.rank-b.rank||b.pg-a.pg).slice(0,limit);
 }
 function gameLeaks(g){ const xs=[...leaks(g.home,2),...leaks(g.away,2)]; return xs.length?`<p class="eyebrow">Soft spots</p><ul class="leaks sm">${xs.map(x=>`<li>${esc(x.text)}</li>`).join('')}</ul>`:''; }
+/* Soft spots on their own (Dec 5, the owner: above the Matchup) */
+function softSpots(L,opp){
+  if(!opp) return ''; const role=L.role&&ROLE_NAME[L.role]?L.role:null, lk=leaks(opp); if(!lk.length) return '';
+  const mine=role?lk.filter(x=>x.role===role).length:0;
+  return `<div class="rsec"><p class="eyebrow">Soft spots · ${esc(opp)}${role?` <span class="muted">· ${mine} match his role</span>`:''}</p><ul class="leaks">${lk.map(x=>`<li class="${x.role===role?'on':''}">${esc(x.text)}</li>`).join('')}</ul></div>`;
+}
 function matchupBlock(L,opp){
   const role=L.role&&ROLE_NAME[L.role]?L.role:null, D=role&&opp?S.d.dvr?.teams?.[opp]?.[role]:null; if(!D) return '';
   const avg=k=>{ const a=L.s?.[k]; return a&&a.length?a.reduce((x,y)=>x+y,0)/a.length:null; }, rk=r=>`<span class="rk ${r<=10?'g':r>=23?'b':'m'}">${r}</span>`;
@@ -2513,7 +2536,6 @@ function matchupBlock(L,opp){
    <p class="note" style="margin-bottom:8px">${soft.length?`${esc(opp)} is top 10 in ${esc(soft.slice(0,3).join(', '))} allowed to ${esc(ROLE_NAME[role][1])} over its last ${D.n} games.`:`${esc(opp)} hasn’t been soft on ${esc(ROLE_NAME[role][1])} lately: no top-10 ranks over its last ${D.n} games.`}</p>
    <div class="tbox" style="max-height:none"><table><thead><tr><th>Per game</th><th class="r">Him</th><th class="r">${esc(opp)} allows</th><th class="r">Rank</th></tr></thead><tbody>
    ${Object.entries(D.stats).map(([k,x])=>`<tr><td>${STATS_SHORT[k]||k}</td><td class="r">${fmtN(avg(k))}</td><td class="r">${fmtN(x[1])}</td><td class="r">${rk(x[2])}</td></tr>`).join('')}</tbody></table></div>
-   ${lk.length?`<p class="eyebrow" style="margin-top:12px">Soft spots · ${esc(opp)} <span class="muted">· ${mine} match his role</span></p><ul class="leaks">${lk.map(x=>`<li class="${x.role===role?'on':''}">${esc(x.text)}</li>`).join('')}</ul>`:''}
    <p class="note">Rank 1 means the defense allowed the most a game. Roles come from each game’s usage: the back with the most carries and targets is the lead back, the receiver with the most targets the top wideout.</p></details>`;
 }
 function lineChart(pts,fmt=v=>String(v)){
@@ -2549,7 +2571,7 @@ function tdFor(id){
   if(!R.length) return '';
   const col=t=>{ const rows=R.filter(r=>r.team===t).sort((a,b)=>b.ch-a.ch), key='td-'+id+'-'+t; if(!rows.length) return '';
     return `<div><h4 class="tdteam">${tchip(t)} ${esc(nick(t))}</h4><ol class="rklist">${showN(key,rows,5).map((r,i)=>`<li class="rkrow" data-rkp="${esc(r.player)}" data-rks="anytime_td" data-rkl=""><span class="rkn">${i+1}</span>
-      <div style="min-width:0"><b>${esc(r.player)}</b> <span class="muted">${esc(r.pos)}</span><div class="rkpick muted">${tdSub(r)}</div></div><span class="rkp">${pct(r.ch,0)}</span></li>`).join('')}</ol>${moreBtn(key,rows,5,'')}</div>`; };
+      <div style="min-width:0"><b>${esc(r.player)}</b> <span class="muted">${esc(r.pos)}</span> ${slipBtn({name:r.player,team:r.team,pos:r.pos,gid:r.game_id,stat:'anytime_td',line:0.5,dir:'more'})}<div class="rkpick muted">${tdSub(r)}</div></div><span class="rkp">${pct(r.ch,0)}</span></li>`).join('')}</ol>${moreBtn(key,rows,5,'')}</div>`; };
   return `<section class="sheet" id="sec-td"><h3>Anytime TD</h3><p class="note">Each side’s likeliest scorers. The big number is the books’ chance with the vig taken out: it beat the hub’s own read on this season’s closing prices, so the hub’s read sits beside it. Not a pick. Tap a player for his game log.</p><div class="tdgrid">${col(g.away)}${col(g.home)}</div></section>`;
 }
 function rankRows(stat,gid){
@@ -2571,7 +2593,7 @@ function rankRow(r,i){
   const td=r.stat==='anytime_td', more=td||r.dir_mkt==='more', lk=r.tag?null:lookFor(r.player,r.stat), t0=r.tag||lk?.tag, tg=t0==='Strong look'||t0==='Look'?t0:null;
   const bk=r.market_p_over!=null?(more?r.market_p_over:1-r.market_p_over):null;
   return `<li class="rkrow" data-rkp="${esc(r.player)}" data-rks="${esc(r.stat)}" data-rkl="${td?'':r.market_line}"><span class="rkn">${i+1}</span>
-   <div style="min-width:0"><b>${esc(r.player)}</b> <span class="muted">${tchip(r.team)}${esc(r.pos)} vs ${esc(r.opp||'')}</span>${tg?` <span class="pill ${tierCls(tg)}">${esc(tw(tg))}</span>`:''}
+   <div style="min-width:0"><b>${esc(r.player)}</b> <span class="muted">${tchip(r.team)}${esc(r.pos)} vs ${esc(r.opp||'')}</span> ${slipBtn(td?{name:r.player,team:r.team,pos:r.pos,gid:r.game_id,stat:'anytime_td',line:0.5,dir:'more'}:{name:r.player,team:r.team,pos:r.pos,gid:r.game_id,stat:r.stat,line:r.market_line,dir:more?'more':'less'})}${tg?` <span class="pill ${tierCls(tg)}">${esc(tw(tg))}</span>`:''}
     <div class="rkpick">${td?`<b>Anytime TD</b> <span class="muted">· ${tdSub(r)}</span>`:`<b>${more?'More':'Less'} ${r.market_line}</b> ${esc((r.label||'').toLowerCase())} · typical game ${typTxt(r.stat,r.proj)}${bk!=null?` <span class="muted">· books ${pct(bk,0)}</span>`:''}`}</div></div>
    <span class="rkp${!td&&r.ch>=edgeBar()?' hot':''}">${pct(r.ch,0)}</span>${td?'':rkMore(r)}</li>`;
 }
@@ -2597,6 +2619,39 @@ document.addEventListener('click',e=>{
 });
 document.addEventListener('toggle',e=>{ if(e.target.id==='lmd') S.lmOpen=e.target.open; },true);
 
+/* Worth it? (Dec 5, the owner): a price, a boost and one honest verdict for the calculator and the prop sheet */
+function priceDec(s){ s=String(s||'').trim().toLowerCase().replace(/[−–]/g,'-').replace(/\s+/g,''); if(!s) return null; let m;
+  if((m=s.match(/^(\d+(?:\.\d+)?)(c|¢)$/))){ const c=parseFloat(m[1])/100; return c>0&&c<1?1/(c+0.07*c*(1-c)):null; }
+  if((m=s.match(/^(\d+(?:\.\d+)?)x$/))){ const d=parseFloat(m[1]); return d>1?d:null; }
+  if((m=s.match(/^([+-]?)(\d+(?:\.\d+)?)$/))){ const v=parseFloat(m[2]);
+    if(m[1]==='-') return v>=100?1+100/v:null; if(m[1]==='+') return v>=100?1+v/100:null; return v>=100?1+v/100:v>1&&v<50?v:null; }
+  return null; }
+function boosted(d,b){ return d&&b>0?1+(d-1)*(1+b/100):d; }
+function decAm(d){ return !d?'—':d>=2?'+'+Math.round((d-1)*100):'−'+Math.round(100/(d-1)); }
+function sgnP(x){ return x==null?'—':(x>=0?'+':'−')+Math.abs(x*100).toFixed(1)+'%'; }
+function worth(ev,evb,rough){ if(ev==null) return ['warn','Enter a price']; if(ev<=-0.02) return ['bad','Skip'];
+  return ev>=0.03&&evb!=null&&evb>=0&&!rough?['good','Worth taking']:['warn','Close']; }
+/* the books' own chance of the over behind the hub's (the hub's = a x books + (1 - a) x Coyote's), or null without a books' price */
+function bookP(M,stat){ if(!M) return null; const a=M.aMk; if(!a||!(M.mkUsed||(stat==='anytime_td'&&a===1))) return null;
+  return Math.min(.999,Math.max(.001,(M.pOver-(1-a)*M.pCoy)/a)); }
+function farLine(M,stat,line){ const mk=M?.mkUsed; if(!mk) return false; const g=Math.abs(line-mk.line); return COUNT.has(stat)?g>1:g>Math.max(2,.12*mk.line); }
+function nv2(a,b){ if(a==null||b==null) return null; const ia=x=>x<0?-x/(-x+100):100/(x+100), x=ia(a), y=ia(b); return x/(x+y); }
+const gameLegOf=c=>({kind:'game',name:c.label,gid:c.game_id,g:c.g,stat:'game',line:c.g.v,dir:'more',matchup:c.matchup,kickoff:c.kickoff});
+/* a game leg's chance: the books' price with the cut removed at the books' own number; any other number uses the sims
+   centred on the books' line and is marked rough */
+/* redraw the prop sheet after a typed field changes, without pulling the field the person just tapped out from under them */
+function slipLater(){ clearTimeout(slipLater.t); slipLater.t=setTimeout(()=>{ const id=document.activeElement?.id; drawSlip(); if(id&&/^ps-/.test(id)) document.getElementById(id)?.focus(); },0); }
+function gameLegP(l){ const g=slateGame(l.gid), G=l.g; if(!g||!G) return {p:null,pBook:null,rough:true};
+  let pb=null;
+  if(G.t==='m'&&G.v===0) pb=G.op==='>'?g.market_home_win:g.market_away_win;
+  else if(G.t==='m'&&g.home_fav!=null&&Math.abs(G.v-g.home_fav)<.01){ const h=nv2(g.home_spread_odds,g.away_spread_odds); pb=h==null?null:G.op==='>'?h:1-h; }
+  else if(G.t==='t'&&g.total!=null&&Math.abs(G.v-g.total)<.01){ const o=nv2(g.over_odds,g.under_odds); pb=o==null?null:G.op==='>'?o:1-o; }
+  if(pb!=null) return {p:pb,pBook:pb,rough:false};
+  const s=S.d.sims?.[l.gid], D=G.t==='t'?s?.total_dist:s?.margin, c=G.t==='t'?g.total:g.home_fav;
+  if(!D||c==null) return {p:null,pBook:null,rough:true};
+  const mu=D.reduce((a,[v,q])=>a+v*q,0), W=D.map(([v,q])=>[v-mu+c,q]);
+  const win=W.filter(([v])=>G.op==='>'?v>G.v:v<G.v).reduce((a,[,q])=>a+q,0), tie=W.filter(([v])=>Math.abs(v-G.v)<.01).reduce((a,[,q])=>a+q,0);
+  return {p:win/((1-tie)||1),pBook:null,rough:true}; }
 function legModel(l){
   if(!PID_BY_NAME){ PID_BY_NAME={}; const P=S.d.logs?.players||{}; for(const k in P) PID_BY_NAME[P[k].name]=k; }
   const L=S.d.logs?.players?.[PID_BY_NAME[l.name]]; return L?propModel(L,l.stat,l.line):null;
@@ -2636,54 +2691,77 @@ function cylinder(states){
       :`<circle cx="${x}" cy="${y}" r="9.5" fill="#120f18" stroke="#4a3f52" stroke-width="1.5"/>`; }
   return s+`<circle cx="40" cy="40" r="6" fill="#4a3f52" stroke="#6b5a48" stroke-width="1.5"/></svg>`;
 }
+/* the prop sheet's legs, centred between the revolver and the odds on a wide screen (Dec 5, the owner): one shared
+   offset for every leg, so the timeline dots stay in line; phones keep the legs flush left */
+function slipCenter(){
+  const box=document.querySelector('#slip .pclegs'); if(!box) return; box.style.setProperty('--lpad','0px'); if(innerWidth<700) return;
+  const legs=[...box.querySelectorAll('.leg')]; if(!legs.length) return;
+  const b=box.getBoundingClientRect(); let w=0, right=b.right;
+  for(const li of legs){ const main=li.querySelector('.lrow>div'), meta=li.querySelector('.lmeta'), rt=li.querySelector('.rt');
+    if(main) w=Math.max(w,main.getBoundingClientRect().width);
+    if(meta&&meta.children.length){ const k=[...meta.children].map(c=>c.getBoundingClientRect()); w=Math.max(w,Math.max(...k.map(r=>r.right))-Math.min(...k.map(r=>r.left))); }
+    if(rt) right=Math.min(right,rt.getBoundingClientRect().left-10); }
+  const free=right-b.left-24-w; if(free>8) box.style.setProperty('--lpad',Math.round(free/2)+'px');
+}
+addEventListener('resize',()=>{ clearTimeout(slipCenter.t); slipCenter.t=setTimeout(slipCenter,120); });
 function drawSlip(){
   slipUpdate(); const el=$('#slip'); if(!el) return;
   const head=sel=>`<div class="ph"><div><span class="brand">Coyote Calls</span><div class="ttl">Prop sheet</div></div>${sel||''}</div>`;
   if(!S.slip.length){ el.innerHTML=`<div class="psheet">${head()}<p class="lsub" style="margin:0">Empty chamber. Tap <b>+ Slip</b> on any prop on Pounce, All Out Ambush or Pack Hunt, or add one from the calculator above.</p></div>`; return; }
   const n=S.slip.length; let k=S.entry&&ENTRY[S.entry]?S.entry:'power2';
   if(n>=2&&ENTRY[k].n!==n){ k=(k.startsWith('flex')&&ENTRY['flex'+n]?'flex':'power')+n; S.entry=k; }
-  const E=ENTRY[k], bar=legBar(E);
-  const legs=S.slip.map(l=>{ const M=legModel(l); return {...l,M,p:M?(l.dir==='more'?M.pOver:1-M.pOver):null}; }), stOf=p=>p==null?'half':p>=bar?'loaded':p>=.5?'half':'dud';
+  const E=ENTRY[k], mode=S.slipMode==='odds'?'odds':'entry', dS=mode==='odds'?boosted(priceDec(S.slipOdds),Math.max(0,+S.slipBoost||0)):null, bar=mode==='odds'?(dS?Math.pow(1/dS,1/n):.5):legBar(E);
+  const legs=S.slip.map(l=>{ if(l.kind==='game') return {...l,M:null,...gameLegP(l)}; const M=legModel(l), side=v=>l.dir==='more'?v:1-v, b=M?bookP(M,l.stat):null; return {...l,M,p:M?side(M.pOver):null,pBook:b==null?null:side(b),rough:M?farLine(M,l.stat,l.line):false}; }), stOf=p=>p==null?'half':p>=bar?'loaded':p>=.5?'half':'dud';
   const states=legs.map(l=>stOf(l.p)), loaded=states.filter(x=>x==='loaded').length;
   const gc={}; legs.forEach(l=>{ if(l.gid) gc[l.gid]=(gc[l.gid]||0)+1; }); const same=Object.values(gc).some(v=>v>1);
-  const ready=n>=2&&E.n===n, ps=legs.map(l=>l.p??.5), d=hitDist(ps), ev=ready?entryEV(E,ps):null, stake=S.stake||2;
+  const ready=mode==='odds'?(n>=1&&!!dS):(n>=2&&E.n===n), ps=legs.map(l=>l.p??.5), d=hitDist(ps), stake=S.stake||2;
+  const pAll=ps.reduce((a,x)=>a*x,1), pbs=legs.map(l=>l.pBook), hasB=pbs.every(x=>x!=null), anyRough=legs.some(l=>l.rough||l.p==null);
+  const ev=!ready?null:mode==='odds'?pAll*dS:entryEV(E,ps), evb=!ready||!hasB?null:mode==='odds'?pbs.reduce((a,x)=>a*x,1)*dS:entryEV(E,pbs);
+  const W=ready?worth(ev-1,evb==null?null:evb-1,anyRough):null;
   const opts=Object.keys(ENTRY).filter(x=>ENTRY[x].n===n);
-  const sel=opts.length?`<select id="ps-entry" aria-label="Entry type">${opts.map(x=>`<option value="${x}"${x===k?' selected':''}>${entryName(x)}</option>`).join('')}</select>`:'';
+  const sel=`<select id="ps-entry" aria-label="Payout">${opts.map(x=>`<option value="${x}"${mode==='entry'&&x===k?' selected':''}>${entryName(x)}</option>`).join('')}<option value="odds"${mode==='odds'?' selected':''}>Odds or payout</option></select>`;
   el.innerHTML=`<div class="psheet">${head(sel)}
-   <ol class="legs">${legs.map((l,i)=>{ const st=VSTATE[states[i]], open=!!S.whyOpen?.has(slipKey(l)); return `<li class="leg">
-    <div class="lrow"><div><div class="lname">${esc(l.name)}${injTag(l.name,l.team)} <span class="arr">${l.dir==='more'?'↑':'↓'}</span> ${l.line} ${esc(PSTAT[l.stat]||l.stat)}</div>
-     <div class="lsub">${esc([l.team,l.pos].filter(Boolean).join(' '))}${l.matchup?' · '+esc(l.matchup):''}${l.kickoff?' · '+esc(etTime(l.kickoff)):''}${l.gid&&gc[l.gid]>1?' · <span style="color:#e9b25a">same game</span>':''}${l.M?` · <button type="button" class="why" data-wi="${i}" aria-expanded="${open}">${open?'Hide why':'Why'}</button>`:''}</div></div>
+   <div class="pcombo"><div class="pclegs"><ol class="legs">${legs.map((l,i)=>{ const st=VSTATE[states[i]], open=!!S.whyOpen?.has(slipKey(l)); return `<li class="leg">
+    <div class="lrow"><div><div class="lname">${l.kind==='game'?esc(l.name):`${esc(l.name)}${injTag(l.name,l.team)} <span class="arr">${l.dir==='more'?'↑':'↓'}</span> ${l.line} ${esc(PSTAT[l.stat]||l.stat)}`}${l.rough?' <span class="lsub" style="color:#e9b25a">rough</span>':''}</div>
+     <div class="lsub">${[[l.team,l.pos].filter(Boolean).join(' '),l.matchup].filter(Boolean).map(esc).join(' · ')}${l.kickoff?' · '+esc(etTime(l.kickoff)):''}${l.gid&&gc[l.gid]>1?' · <span style="color:#e9b25a">same game</span>':''}${l.M?` · <button type="button" class="why" data-wi="${i}" aria-expanded="${open}">${open?'Hide why':'Why'}</button>`:''}</div></div>
      <div class="rt"><div class="odds">${amer(l.p)}</div><button type="button" class="rm" data-ri="${i}" aria-label="Remove ${esc(l.name)}">×</button></div></div>
     <div class="lmeta"><span class="vchip ${st[1]}">${BULLET(states[i])}${st[0]} ${l.p==null?'':pct(l.p,Math.abs(l.p-.5)<.005?1:0)}</span>
-     <span class="lpick"><button type="button" class="dirt" data-di="${i}" aria-label="Switch More or Less">${l.dir==='more'?'More':'Less'}</button><input class="lline" type="number" step="0.5" inputmode="decimal" value="${l.line}" data-li="${i}" aria-label="Your line for ${esc(l.name)}"></span></div>${open?`<ul class="lwhy">${legWhy(l).map(r=>`<li>${esc(r)}</li>`).join('')}</ul>`:''}</li>`; }).join('')}</ol>
-   <div class="pf">${cylinder(states)}<div class="tot">
+     ${l.kind==='game'?'':`<span class="lpick"><button type="button" class="dirt" data-di="${i}" aria-label="Switch More or Less">${l.dir==='more'?'More':'Less'}</button><input class="lline" type="number" step="0.5" inputmode="decimal" value="${l.line}" data-li="${i}" aria-label="Your line for ${esc(l.name)}"></span>`}</div>${open?`<ul class="lwhy">${legWhy(l).map(r=>`<li>${esc(r)}</li>`).join('')}</ul>`:''}</li>`; }).join('')}</ol></div><div class="pf">${cylinder(states)}<div class="tot">
      <span class="k" style="grid-column:1/-1;color:#e9b25a;font-weight:600">${loaded} of ${n} loaded</span>
-     ${ready?`<span class="k">Payout</span><span class="v">${E.pay[E.n]}x</span>
+     ${ready&&mode==='odds'?`<span class="k">Payout</span><span class="v">${dS.toFixed(2)}x · ${decAm(dS)}</span>
+     <span class="k">$${stake} wins</span><span class="v">$${(stake*dS).toFixed(2)}</span>
+     <span class="k">${n>1?`All ${n} hit`:'Hits'}</span><span class="v">${pct(pAll,0)} · ${amer(pAll)}</span>
+     <span class="k">Back per $1</span><span class="v big ${ev>=1?'good':'bad'}">$${ev.toFixed(2)}</span>`
+     :ready?`<span class="k">Payout</span><span class="v">${E.pay[E.n]}x</span>
      <span class="k">$${stake} wins</span><span class="v">$${(stake*E.pay[E.n]).toFixed(2)}</span>
      <span class="k">All ${n} hit</span><span class="v">${pct(d[n],0)} · ${amer(d[n])}</span>
      ${Object.keys(E.pay).map(Number).filter(h=>h<n).sort((a,b)=>b-a).map(h=>`<span class="k">${h} of ${n} (${E.pay[h]}x)</span><span class="v">${pct(d[h],0)}</span>`).join('')}
      <span class="k">Back per $1</span><span class="v big ${ev>=1?'good':'bad'}">$${ev.toFixed(2)}</span>`
-     :`<span class="k" style="grid-column:1/-1">${n<2?'Add at least 2 picks for an entry.':`No entry type takes ${n} picks.`}</span>`}
-   </div></div>
+     :`<span class="k" style="grid-column:1/-1">${mode==='odds'?'Enter your app’s odds or payout below.':n<2?'Add at least 2 picks for an entry, or switch the payout to Odds.':`No entry type takes ${n} picks.`}</span>`}
+   </div></div></div>
+   ${mode==='odds'?`<div class="pacts"><label class="lsub">Price <input class="lline" id="ps-odds" type="text" autocomplete="off" placeholder="+250 or 3.1x" value="${esc(S.slipOdds||'')}" aria-label="Your app’s odds or payout" style="width:7em"></label><label class="lsub">Boost % <input class="lline" id="ps-boost" type="number" min="0" step="5" inputmode="decimal" value="${S.slipBoost||''}" placeholder="0" aria-label="Profit boost"></label></div>`:''}${W?`<div class="wverdict v-${W[0]}"><b>${W[1]}</b><span>${sgnP(ev-1)}</span></div><p class="lsub" style="margin:6px 0 0">${n>1?`All ${n} hit`:'Hits'} ${pct(mode==='odds'?pAll:d[n],1)} by the hub${hasB?`, ${pct(pbs.reduce((a,x)=>a*x,1),1)} by the books alone (${sgnP(evb-1)})`:'; not every leg has a books’ price to check it against'}.${anyRough?' A leg is far from the books’ number, so it stays Close at best.':''}</p>`:''}
    ${same?'<p class="lsub" style="margin:10px 0 0">Some picks share a game. The math treats them as unrelated.</p>':''}
    ${ready?`<p class="lsub" style="margin:8px 0 0"><b style="color:#e9b25a">Loaded</b> clears the ${pct(bar,1)} per pick this entry needs. <b style="color:#c9b89c">Half-cocked</b>: right side, not enough. <b style="color:#f08068">Dud</b>: the hub leans the other way.</p>`:''}
    <p class="lsub rg" style="margin:8px 0 0;opacity:.85">21+ only. For entertainment, not betting advice. Gambling problem? Call <a href="tel:18004262537">1-800-GAMBLER</a>.</p>
    <div class="pacts"><label class="lsub">Stake $ <input class="lline" id="ps-stake" type="number" min="1" step="1" inputmode="decimal" value="${stake}" aria-label="Stake"></label><span style="display:flex;gap:8px"><button type="button" class="share" id="ps-share">Share</button><button type="button" class="share" id="ps-clear">Clear</button></span></div></div>`;
   $('#ps-share',el)?.addEventListener('click',e=>{
-    const cl=legs.map((l,i)=>({name:l.name,arrow:l.dir==='more'?'↑':'↓',pick:`${l.line} ${PSTAT[l.stat]||l.stat}`,sub:[[l.team,l.pos].filter(Boolean).join(' '),l.matchup].filter(Boolean).join(' · '),
+    const cl=legs.map((l,i)=>({name:l.name,arrow:l.kind==='game'?'':l.dir==='more'?'↑':'↓',pick:l.kind==='game'?'':`${l.line} ${PSTAT[l.stat]||l.stat}`,sub:[[l.team,l.pos].filter(Boolean).join(' '),l.matchup].filter(Boolean).join(' · '),
       state:states[i],verdict:VSTATE[states[i]][0],pctTxt:l.p==null?'':pct(l.p,0),odds:l.p==null?'':amer(l.p),p:l.p}));
     const all=ps.reduce((a,p)=>a*p,1), kk=Math.max(2,Math.round(1/all)), oddsTxt=all>=.4?`in about ${pct(all,0)} of sims`:`in about 1 of every ${kk} sims`;
-    const short=l=>`${l.name} ${l.dir==='more'?'O':'U'}${l.line} ${SHORTSTAT[l.stat]||(PSTAT[l.stat]||l.stat).toLowerCase()}`;
+    const short=l=>l.kind==='game'?l.name:`${l.name} ${l.dir==='more'?'O':'U'}${l.line} ${SHORTSTAT[l.stat]||(PSTAT[l.stat]||l.stat).toLowerCase()}`;
     const ms=[...new Set(legs.map(l=>l.matchup).filter(Boolean))], title=`My ${n}-pick`, body=legs.map(l=>`• ${short(l)}${l.p==null?'':` (${pct(l.p,0)})`}`).join('\n');
     const post=fitPost([`${title} 🐺\n\n${body}\n\nAll ${n} hit ${oddsTxt}.\nhttps://${SITE}\n#NFL\n21+ · 1-800-GAMBLER`,`${title} 🐺\n\n${body}\n\nAll ${n} hit ${oddsTxt}.\n#NFL\n21+ · 1-800-GAMBLER`,`${title} 🐺\n\n${body}\n21+`]);
-    shareCard({spec:{title,sub:ms.length===1?ms[0]:`${ms.length} games`,pill:ready?entryName(k):`${n} picks`,legs:cl,nograde:true},text:title,post},e.currentTarget,drawSlipCard); });
-  $('#ps-entry',el)?.addEventListener('change',e=>{ S.entry=e.target.value; if($('#pe')) $('#pe').value=S.entry; slipSave(); drawSlip(); });
+    shareCard({spec:{title,sub:ms.length===1?ms[0]:`${ms.length} games`,pill:ready&&mode==='entry'?entryName(k):`${n} picks`,legs:cl,nograde:true},text:title,post},e.currentTarget,drawSlipCard); });
+  $('#ps-entry',el)?.addEventListener('change',e=>{ if(e.target.value==='odds') S.slipMode='odds'; else { S.slipMode='entry'; S.entry=e.target.value; if($('#pe')) $('#pe').value=S.entry; } slipSave(); drawSlip(); });
+  $('#ps-odds',el)?.addEventListener('change',e=>{ S.slipOdds=e.target.value; slipSave(); slipLater(); });
+  $('#ps-boost',el)?.addEventListener('change',e=>{ S.slipBoost=Math.max(0,parseFloat(e.target.value)||0); slipSave(); slipLater(); });
   $$('[data-li]',el).forEach(x=>x.addEventListener('change',()=>{ const v=parseFloat(x.value); if(!isNaN(v)){ S.slip[+x.dataset.li].line=v; slipSave(); } drawSlip(); }));
   $$('[data-di]',el).forEach(x=>x.addEventListener('click',()=>{ const l=S.slip[+x.dataset.di]; l.dir=l.dir==='more'?'less':'more'; slipSave(); drawSlip(); }));
   $$('[data-ri]',el).forEach(x=>x.addEventListener('click',()=>{ S.slip.splice(+x.dataset.ri,1); slipSave(); drawSlip(); }));
   $$('[data-wi]',el).forEach(x=>x.addEventListener('click',()=>{ const k=slipKey(S.slip[+x.dataset.wi]); S.whyOpen=S.whyOpen||new Set(); if(S.whyOpen.has(k)) S.whyOpen.delete(k); else S.whyOpen.add(k); drawSlip(); }));
   $('#ps-stake',el)?.addEventListener('change',e=>{ const v=parseFloat(e.target.value); if(v>0){ S.stake=v; slipSave(); } drawSlip(); });
   $('#ps-clear',el)?.addEventListener('click',()=>{ S.slip=[]; slipSave(); drawSlip(); });
+  slipCenter();
 }
 
 /* news */
