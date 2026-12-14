@@ -1343,6 +1343,16 @@ function readyPosts(){
       spec:{wanted:'The Biggest Howl',kicker:`Biggest howl · Week ${wk}`,teams:g?[g.away,g.home]:null,when:etTime(hw.kickoff),title:hw.player,sub:`${hw.team} ${hw.pos} vs ${hw.opp} · ${hw.label}`,
         big:`${more?'More':'Less'} ${hw.market_line}`,tag:hw.tag||'Lean',stats:[['The market',pct(side(hw.market_p_over),0)],['Coyote Calls',pct(hw.p_mkt,0)],['Typical game',typTxt(hw.stat,hw.proj)]],
         reasons:[`Consensus line ${hw.market_line} across ${hw.market_books} books; Coyote Calls’ typical game is ${typTxt(hw.stat,hw.proj)} (average ${hw.proj}).`,verdict],record:rec}}); }
+  // Stale line post (Dec 14 checkpoint): the best 5%+ spot for the next games, the book never named
+  const SL=(S.d.stale?.spots||[]).filter(x=>x.ev>=.05&&x.starts&&x.starts>new Date().toISOString()&&(!ids.size||ids.has(x.game_id))).sort((a,b)=>b.ev-a.ev)[0];
+  if(SL){ const g=slateGame(SL.game_id), st=(SL.label||SL.stat).toLowerCase(), gap=SL.line!==SL.cons, sr=S.d.record?.stale?.['Stale line'];
+    const l1=`Line to hunt 🐺 ${SL.player} ${SL.side==='over'?'Over':'Under'} ${SL.line} ${st}`;
+    const l2=gap?`One book is still at ${SL.line}. Most books have moved to ${SL.cons}.`:`One book's price on ${SL.line} is behind the rest.`;
+    const l3=`At the books' own odds that's worth about +${(SL.ev*100).toFixed(0)}% per $1. Shop around before it moves.`;
+    out.push({kind:'stale',title:'Stale line',at:g?.kickoff_utc||SL.starts||null,post:fitPost([`${l1}\n\n${l2}\n${l3}\n\n${gamePage(g)}\n${HTAG(g?[g]:null)}\n21+ · 1-800-GAMBLER`,`${l1}\n\n${l2}\n${l3}\n${gamePage(g)}\n21+`]),
+      spec:{kicker:`Stale line · Week ${wk}`,teams:g?[g.away,g.home]:null,when:etTime(g?.kickoff_utc||SL.starts),title:SL.player,sub:`${SL.team||''} ${SL.pos||''} · ${SL.label||SL.stat}`.trim(),
+        big:`${SL.side==='over'?'More':'Less'} ${SL.line}`,tag:'Stale line',stats:[['Most books',String(SL.cons)],['Books’ chance',pct(SL.fair,0)],['Worth per $1',`+${(SL.ev*100).toFixed(1)}%`]],
+        reasons:[l2,`Logged the first time it shows up and graded at that price.${sr?.graded?` 5%+ spots are ${sr.wins}–${sr.losses} this season.`:''}`],record:rec}}); }
   const fg=gs[gs.length-1], Sm=fg&&S.d.sims?.[fg.game_id];
   if(Sm?.modal){ const a=Sm.modal.away, h=Sm.modal.home, homeFav=Sm.home_win>=Sm.away_win, fav=homeFav?fg.home:fg.away, fp=Math.max(Sm.home_win,Sm.away_win), ns=(Sm.sims||500000).toLocaleString();
     const vf=(S.d.videos||[]).find(v=>v.game_id===fg.game_id&&(v.url||v.file));
@@ -1351,7 +1361,7 @@ function readyPosts(){
         `Ran ${fg.away} @ ${fg.home} ${ns} times 🎬\nProjected final: ${fin}\n${url}/#videos\n21+`]); })(),
       spec:{kicker:`Sim film · Week ${wk}`,teams:[fg.away,fg.home],when:etTime(fg.kickoff_utc),title:'Projected final',big:`${a}–${h}`,
         stats:[[`${fg.away} wins`,pct(Sm.away_win,0)],[`${fg.home} wins`,pct(Sm.home_win,0)],['Sims',ns]],reasons:[`The most common score at the sims’ typical margin and total, from ${ns} play-by-play sims tuned to the line.`],record:rec}}); }
-  const pk=(PACK_ON&&cardSpec('pk:0'))||cardSpec('sp:0'), pkG=pk?slateGame(((pk.spec.kicker.startsWith('Pack Hunt')?(S.d.pack?.top||[]).filter(live)[0]:(S.d.smash?.players||[]).filter(live)[0])||{}).game_id):null;
+  const pk=PACK_ON&&cardSpec('pk:0'), pkG=pk?slateGame(((pk.spec.kicker.startsWith('Pack Hunt')?(S.d.pack?.top||[]).filter(live)[0]:(S.d.smash?.players||[]).filter(live)[0])||{}).game_id):null;
   if(pk){ const px=(S.d.pack?.top||[]).filter(live)[0], am=(S.d.smash?.players||[]).filter(live)[0], last=n=>String(n||'').split(' ').slice(-1)[0]; let txt;
     if(px&&pk.spec.kicker.startsWith('Pack Hunt')){ const L=px.leg_rows, lt=l=>`${l.player} ${l.dir==='more'?'over':'under'} ${l.line} ${l.label.toLowerCase()}`;
       txt=[`Pack Hunt pair 🐺\n\n• ${lt(L[0])}\n• ${lt(L[1])}\n\nWhen ${last(L[0].player)} hits, ${last(L[1].player)} hits ${pct(px.cond,0)} of the time in the sims, vs ${pct(L[1].p,0)} on his own. These two run together.`,
@@ -1366,7 +1376,7 @@ function readyPosts(){
     out.push({kind:'recap',title:'The Morning After',post:(()=>{ const ru=recapPage(S.d.meta?.season,RC.week); return fitPost([`${t1}\n${ru}\n#NFL`,`${t1}\n${ru}`,`Week ${RC.week} report card 🌅 Picks went ${pr}. Sim favorites won ${F.fav_won} of ${RC.games}.\n${ru}`]); })(),spec:rc.spec}); }
   const sw=slatePost(); if(sw) out.push(sw);
   // in time order (Nov 19): results first, then by kickoff, then breaking, slip, howl, ambush / pack, film, slate
-  const ORD={graded:0,recap:1,breaking:2,slip:3,howl:4,pk:5,film:6,slate:7};
+  const ORD={graded:0,recap:1,breaking:2,howl:3,stale:4,slip:5,pk:6,film:7,slate:8};   // Dec 14: the howl and the stale line lead
   return out.map((x,i)=>[x,i]).sort((a,b)=>((a[0].at?1:0)-(b[0].at?1:0))||String(a[0].at||'').localeCompare(String(b[0].at||''))||((ORD[a[0].kind]??9)-(ORD[b[0].kind]??9))||a[1]-b[1]).map(x=>x[0]);
 }
 const postGroup=p=>{ if(!p.at) return 'Results to post'; const w=slateWin({kickoff_utc:p.at}); return `${w.label} · ${w.date} · ${w.t} ET`; };
@@ -1588,9 +1598,9 @@ function howlRow(h){
    ${chipShort(pickChecks(logByName(h.player),h.stat,h.market_line,h.dir_mkt,h.game_id))}
    <div class="mkrow"><span class="muted">Hub ${pct(h.p_mkt,0)}${bk!=null?` · books ${pct(bk,0)}`:''}</span>${mvTag(h.player,h.stat,h.dir_mkt)}${buzzTag(h.player,h.team)}</div></li>`;
 }
-const liveHowls=()=>(S.d.bestbets?.howls||[]).filter(h=>{ const g=slateGame(h.game_id); return !g?.kickoff_utc||new Date(g.kickoff_utc)>new Date(); });
+const liveHowls=()=>(S.d.bestbets?.howls||[]).filter(h=>{ const g=slateGame(h.game_id); return (h.tag==='Strong look'||h.tag==='Look')&&(!g?.kickoff_utc||new Date(g.kickoff_utc)>new Date()); });   // Leans are not picks (Dec 14)
 function howlSection(n){
-  const A=liveHowls(); if(!A.length) return ''; const H=showN('howl',A,n);
+  const A=liveHowls(); if(!A.length) return `<section class="sheet dark"><h3>Biggest howls</h3><p class="note">No Strong looks or Looks on the board right now. A look needs the hub 2+ points off the books, on a kind of prop where it has beaten them before.</p></section>`; const H=showN('howl',A,n);
   return `<section class="sheet dark"><h3>Biggest howls</h3><ul class="howllist">${H.map(howlRow).join('')}</ul>${moreBtn('howl',A,n,'howls')}</section>`;
 }
 
@@ -1747,15 +1757,15 @@ function shopSide(row,side){
 /* ---------- Stale lines (Nov 23, the owner: automatic, nothing entered by hand): a book behind the rest, priced at the books'
    own consensus (bets.stale_lines). Inside the Line Shop, the one place the site names books. */
 function staleCard(){
-  const D=S.d.stale, now=new Date().toISOString(), xs=(D?.spots||[]).filter(x=>x.starts&&x.starts>now);
-  const R=S.d.record?.stale||{}, rec=['Stale line','Small edge'].map(t=>{ const x=R[t]||{}; return x.graded?`${t}s ${WL(x.wins,x.losses)} (${x.units>=0?'+':'−'}${Math.abs(x.units).toFixed(2)} units)`:null; }).filter(Boolean).join(' · ');
+  const D=S.d.stale, now=new Date().toISOString(), xs=(D?.spots||[]).filter(x=>x.starts&&x.starts>now&&x.ev>=.05);
+  const R=S.d.record?.stale||{}, rec=['Stale line'].map(t=>{ const x=R[t]||{}; return x.graded?`${t}s ${WL(x.wins,x.losses)} (${x.units>=0?'+':'−'}${Math.abs(x.units).toFixed(2)} units)`:null; }).filter(Boolean).join(' · ');
   const row=x=>{ const big=x.ev>=.05, oth=(x.others||[]).filter(v=>v!==x.line&&v!==x.cons);
     const old=x.age!=null&&x.age>=60?` · ${esc(x.book_name)} hadn’t moved in ${x.age>=120?Math.round(x.age/60)+' hours':x.age+' minutes'}`:'';
     return `<li class="lookrow ${big?'tb1':'tb3'}"><div class="controls" style="justify-content:space-between"><span><b>${esc(x.player)}</b> <span class="muted">${x.team?tchip(x.team):''}${esc(x.pos||'')}</span></span><span class="pill ${big?'t1':'t3'}">${big?'Stale line':'Small edge'}</span></div>
      <div class="lookpick"><b>${x.side==='over'?'Over':'Under'} ${x.line}</b> ${esc((x.label||x.stat).toLowerCase())} at <b>${esc(x.book_name)} ${shopOdds(x.odds)}</b></div>
      <div class="mkrow"><span class="muted">${x.line!==x.cons?`Most books ${x.cons}${oth.length?` (others at ${oth.join(', ')})`:''}`:`Same number as the books, better price`} · the books’ consensus gives this ${pct(x.fair,0)} · worth +${(x.ev*100).toFixed(1)}% per $1${old}</span></div></li>`; };
   const body=!D?'<div class="empty">The first check runs with the next update.</div>':xs.length?`<ul class="howllist">${xs.slice(0,12).map(row).join('')}</ul>`:'<div class="empty">No stale lines right now: the books agree on every prop the hub shows.</div>';
-  return `<section class="sheet dark" id="sec-stalelines"><h3>Stale lines</h3><p class="note">Found automatically every update: a book whose number or price is behind the other books, priced at the books’ own consensus. Listed when the bet there is worth ${pct(D?.bar??.03,0)}+ per $1, <b>Stale line</b> at 5%+. Each one is logged the first time it shows up and graded at that book’s price. Prices move fast: check the book before you bet.${rec?` Record so far: ${rec}.`:''}</p>${body}</section>`;
+  return `<section class="sheet dark" id="sec-stalelines"><h3>Stale lines</h3><p class="note">Found automatically every update: a book whose number or price is behind the other books, priced at the books’ own consensus. Listed when the bet there is worth 5%+ per $1 (<b>Stale line</b>): those have won, the smaller ones haven’t, so 3–5% spots are only tracked in the background. Each one is logged the first time it shows up and graded at that book’s price. Prices move fast: check the book before you bet.${rec?` Record so far: ${rec}.`:''}</p>${body}</section>`;
 }
 function shopGames(){ const now=new Date().toISOString(); return Object.values(S.d.lineshop?.games||{}).filter(G=>G.starts&&G.starts>now).sort((a,b)=>a.starts.localeCompare(b.starts)); }
 VIEWS.shop=()=>{
@@ -1832,7 +1842,7 @@ VIEWS.smash=()=>{
     <div class="who"><span class="pill ${tierCls(t.tier)}">${esc(tw(t.tier))}</span><b>${esc(nick(t.team))} offense</b><span class="note">vs ${esc(t.opp)} · team total</span></div></div>
     <div class="lines"><div><span class="note">Last 3 games</span><b>${t.recent_ppg} pts</b><span class="note">Normally ${t.base_ppg}</span></div><div><span class="note">Play</span><b>Over ${t.line}</b><span class="note">Market implied ${t.implied}</span></div></div>
     <ul class="reasons">${t.reasons.map(r=>`<li>${esc(r)}</li>`).join('')}</ul><div class="cardfoot">${shareBtn('st:'+i)}</div></div>`;
-  return `<section><p class="kicker">All Out Ambush</p><h2 class="sheet-title">Who's due</h2><p class="lede">Reliable players and offenses whose recent results fell short while their opportunity held up: the targets, carries and yards are still there, the payoff isn't yet. Opportunity tends to stick and results tend to catch up, so these are the spots to pounce on. A slump from a lost role never makes the list.</p></section>
+  return `<section><p class="kicker">All Out Ambush</p><h2 class="sheet-title">Who's due</h2><p class="note" style="margin:0 0 8px"><b>Hub only, display only since Dec 14:</b> off the public site, not a pick and not in the record while the model gets reworked. Its record as a pick stays in the Track record.</p><p class="lede">Reliable players and offenses whose recent results fell short while their opportunity held up: the targets, carries and yards are still there, the payoff isn't yet. Opportunity tends to stick and results tend to catch up, so these are the spots to pounce on. A slump from a lost role never makes the list.</p></section>
   <section class="tiles">
    <div class="tile"><span class="k">Backtest: flagged players</span><span class="v">${pct(bt?.players?.hit_rate)}</span><span class="k">${bt?`${bt.players.hits} of ${bt.players.n} beat their recent-form line, weeks ${bt.weeks[0]}–${bt.weeks[1]}`:''}</span></div>
    <div class="tile"><span class="k">Same test, no slump</span><span class="v">${pct(bt?.control?.hit_rate)}</span><span class="k">${bt?`${bt.control.n} player-games for comparison`:''}</span></div>
@@ -1869,14 +1879,18 @@ function lkMore(l,more,charts){
 /* the look card's pick line (Nov 22): bigger than the rest, so the pick reads first */
 function gameProps(gid,{title=true,charts=false}={}){
   const g=slateGame(gid); const looks=(S.d.proplooks||[]).find(x=>x.game_id===gid)?.looks||[];
-  const lk=l=>{const more=l.direction==='more'; const thr=more?l.more_at:l.less_at;
-    return `<li class="lookrow ${tierBar(l.tag)}"><div class="controls" style="justify-content:space-between"><span><b>${esc(l.player)}</b>${injTag(l.player,l.team)} <span class="muted">${tchip(l.team)}${esc(l.pos)}</span></span><span class="slipwrap">${l.tag?`<span class="pill ${LOOKCLS[l.tag]||''}">${esc(tw(l.tag))}</span>`:''}${slipBtn({name:l.player,team:l.team,pos:l.pos,gid:l.game_id,stat:l.stat,line:l.market_line??l.typical_line,dir:l.market_line!=null?l.dir_mkt:l.direction})}${l.market_line!=null?xShare(`${l.player} ${l.dir_mkt==='more'?'Over':'Under'} ${l.market_line} ${l.label.toLowerCase()}: Coyote's typical game ${typTxt(l.stat,l.proj)}`,l.game_id):''}</span></div>
+  const lk=(l,plain)=>{const more=l.direction==='more'; const thr=more?l.more_at:l.less_at;
+    return `<li class="lookrow ${tierBar(l.tag)}"><div class="controls" style="justify-content:space-between"><span><b>${esc(l.player)}</b>${injTag(l.player,l.team)} <span class="muted">${tchip(l.team)}${esc(l.pos)}</span></span><span class="slipwrap">${l.tag&&!plain?`<span class="pill ${LOOKCLS[l.tag]||''}">${esc(tw(l.tag))}</span>`:''}${slipBtn({name:l.player,team:l.team,pos:l.pos,gid:l.game_id,stat:l.stat,line:l.market_line??l.typical_line,dir:l.market_line!=null?l.dir_mkt:l.direction})}${l.market_line!=null?xShare(`${l.player} ${l.dir_mkt==='more'?'Over':'Under'} ${l.market_line} ${l.label.toLowerCase()}: Coyote's typical game ${typTxt(l.stat,l.proj)}`,l.game_id):''}</span></div>
      ${(()=>{ const mk=l.market_line!=null, up=mk?l.dir_mkt==='more':more, lab=esc(l.label.toLowerCase().replace('tds','TDs'));
+       if(plain) return `<div class="lookpick"><b>${mk?`Line ${l.market_line}`:'No line yet'}</b> ${lab} · typical game <b>${typTxt(l.stat,l.proj)}</b></div>
+       <div class="mkrow"><span class="muted">Not a pick: no proven edge on this one.</span></div>`;
        return `<div class="lookpick"><b>${up?'More':'Less'}${mk?` ${l.market_line}`:''}</b> ${lab} · typical game <b>${typTxt(l.stat,l.proj)}</b></div>
        <div class="mkrow"><span class="muted">${mk?`Hub ${pct(l.p_mkt,0)}`:`No market line yet · hub ${pct(l.p_at_avg,0)} at ${l.typical_line}`}</span>${mk&&l.p_mkt>=edgeBar()?'<span class="pill good">Clears 2-pick bar</span>':''}</div>`; })()}
      ${lkMore(l,more,charts)}</li>`;};
   return `${title?`<div class="controls" style="justify-content:space-between"><h3>${esc(g?`${g.away} @ ${g.home}`:gid)}</h3><span class="note">${esc(g?kick(g):'')}</span></div>`:''}
-   ${g?gameLeaks(g):''}${looks.length?`<p class="eyebrow">Model looks</p><ul class="looks">${looks.map(lk).join('')}</ul>`:'<p class="note">Not enough games played to project props here.</p>'}`;
+   ${g?gameLeaks(g):''}${looks.length?(()=>{ const T=looks.filter(l=>l.tag==='Strong look'||l.tag==='Look'), O=looks.filter(l=>!T.includes(l));
+     return `${T.length?`<p class="eyebrow">Model looks</p><ul class="looks">${T.map(l=>lk(l)).join('')}</ul>`:'<p class="note">No Strong looks or Looks for this game: the hub isn’t 2+ points off the books on a prop it has beaten them on before.</p>'}
+     ${O.length?`<details class="rsec"><summary class="eyebrow">Other props · ${O.length} (no edge, not picks)</summary><ul class="looks">${O.map(l=>lk(l,true)).join('')}</ul></details>`:''}`; })():'<p class="note">Not enough games played to project props here.</p>'}`;
 }
 function betCard(c,i){
   const val=c.value==null?'—':c.price?`$${c.value.toFixed(2)}`:c.value.toFixed(2);
@@ -1894,10 +1908,10 @@ VIEWS.bets=()=>{
   const games=(S.d.slate?.games||[]).filter(g=>g.status==='upcoming');
   S.projGame=S.projGame&&games.some(g=>g.game_id===S.projGame)?S.projGame:(games[0]?.game_id);
   return `<section><p class="kicker">Pounce</p><h2 class="sheet-title">Best bets</h2></section>
-  ${jumpBar([['sec-rank','Props board'],['sec-value','Best value'],['sec-smash','Who’s Due'],['sec-safe','Safest'],['sec-proj','Every projection']])}
+  ${jumpBar([['sec-rank','Props board'],['sec-value','Best value'],['sec-safe','Safest'],['sec-proj','Every projection']])}
   ${rankSection()}
   <section id="sec-value"><h3 style="margin-bottom:10px">Best value</h3><div class="grid2">${showN('best',B.best.filter(live),4).map(betCard).join('')||'<div class="empty">Every ranked pick has kicked off. The next daily update adds new ones.</div>'}</div>${moreBtn('best',B.best.filter(live),4,'value picks')}</section>
-  <div id="sec-smash" style="margin-top:28px">${VIEWS.smash()}</div>
+  ${''}
   ${PACK_ON?`<div id="sec-pack" style="margin-top:28px">${VIEWS.pack()}</div>`:''}
 <section class="sheet" id="sec-safe"><h3>Safest</h3>
    <div class="tbox"><table><thead><tr><th>Pick</th><th>Game</th><th class="r">Chance</th><th class="r">Payout</th><th class="r">Back per $1</th><th>Why</th></tr></thead><tbody>
@@ -1946,7 +1960,7 @@ VIEWS.week=()=>{
 };
 const aboutView=()=>`<section class="about" style="display:flex;flex-direction:column;gap:18px">
   <div><p class="kicker">About Coyote Calls</p><h2 class="sheet-title">Welcome to the pack</h2>
-   <p class="lede">The coyote doesn’t chase. It watches the line, runs every game hundreds of thousands of times, and only howls when the edge is real. And it never hunts alone.</p></div>
+   <p class="lede">The coyote doesn’t chase. It watches the line, runs every game hundreds of thousands of times, and logs every call before kickoff, win or lose. And it never hunts alone.</p></div>
   <div class="sheet"><h3>The hunt</h3>
    <p>If you’re reading this, you’re part of the pack. Every week we stalk the board together. The sims do the tracking, the market keeps us honest, and nobody jumps until the numbers say pounce. Big games, small props, Monday nights in the cold: we move as one.</p>
    <p>And when the hunt is done, the pack eats together.</p></div>
@@ -2883,7 +2897,7 @@ AFTER.about=()=>{ if(!S.public) AFTER.ledger(); };
 
 /* track record */
 const KINDS=[['best','Best value','The top picks by return per $1 each morning, logged only at break-even or better'],['safest','Safest','Top 10 most likely to hit'],['lean','Model leans',''],
- ['mlook','Prop looks vs market',''],['stale','Stale lines','A book behind the rest, priced at the books’ consensus: logged the first time it shows up, graded at that book’s price'],['smash','All Out Ambush','Due players at their recent-form line; due offenses at the market team total'],['pack','Pack Hunt','Paused Nov 22: no new picks until it is rebuilt. Same-game pairs that cleared the hunt bar ($1.06+ per $1), one per player, paid at a 2-pick 3x']];
+ ['mlook','Prop looks vs market','Strong looks and Looks at the books’ line. Leans stopped counting Dec 14; their earlier results stay here.'],['stale','Stale lines','A book behind the rest, priced at the books’ consensus: logged the first time it shows up, graded at that book’s price. From Dec 14 only 5%+ spots count.'],['smash','All Out Ambush','Retired as a pick Dec 14 (display only now). Its record up to then stays here.'],['pack','Pack Hunt','Paused Nov 22: no new picks until it is rebuilt. Same-game pairs that cleared the hunt bar ($1.06+ per $1), one per player, paid at a 2-pick 3x']];
 const RES={win:['good','Hit'],loss:['bad','Miss'],push:['','Push'],void:['','Void']};
 /* line movement as a model input (linemove.py, Nov 20): prop looks won-lost by the way the line moved before kickoff; hub only */
 function moveCard(M){
