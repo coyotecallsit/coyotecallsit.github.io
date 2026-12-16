@@ -1949,11 +1949,11 @@ VIEWS.week=()=>{
   const news=(S.d.news?.items||[]).slice(0,4);
   const film=featuredFilm();
   return `<section><p class="kicker">Week ${sl.week} · The Prowl</p><h2 class="sheet-title">Every game, run down 500,000 times</h2>
+   <div class="rpair">${receipts()}${xReceipts()}</div>
    ${breakingStrip()}
    ${featuredHero()}
    ${todayRow()}
    ${slateBoard()}
-   <div class="rpair">${receipts()}${xReceipts()}</div>
    ${''}
    <section class="sheet"><div class="controls" style="justify-content:space-between"><h3>Headlines</h3><a href="#news">All news</a></div>${news.length?`<ul class="news">${news.slice(0,3).map(newsItem).join('')}</ul>`:'<p class="note">No headlines saved yet. The daily update adds injury and lineup news here.</p>'}</section>
    <p class="note" style="text-align:center">Every call is logged before kickoff and never erased. <a href="#welcome">About the pack</a> · <a href="#record">Track record</a></p>`;
@@ -2401,7 +2401,7 @@ AFTER.props=()=>{
       <div class="tile tint-${verdict[0]}"><span class="k">Chance of ${more?'More':'Less'}</span><span class="v ${verdict[0]}">${pct(p)}</span><span class="k">${verdict[1]}</span></div>
       ${stat==='anytime_td'?'':`<div class="tile"><span class="k">Coyote alone</span><span class="v">${pct(more?M.pCoy:1-M.pCoy)}</span><span class="k">${M.mkUsed?'Books':'Your line'} get ${pct(M.aMk,0)} of the say</span></div>`}
     </div>
-    ${be?`<div class="wverdict v-${verdict[0]}"><b>${verdict[1]}</b><span>${sgnP(evH)}</span></div><p class="note" style="margin:6px 0 0">${pk==='odds'?`Needs ${pct(be)} at ${decAm(dP)}${pbv>0?` (with the ${pbv}% boost)`:''}`:`Needs ${pct(be)} a pick for a ${esc($('#pe').selectedOptions[0].text)} at ${E.pay[E.n]}x, if every pick were like this one`}. The hub says ${pct(p)}${pB!=null?`; the books alone ${pct(pB)} (${sgnP(evB)})`:'; no books’ price to check it against'}.${rough?' This line is far from the books’ number, so the chance is rough.':''}</p>`:(pk==='odds'?'<p class="note" style="margin:8px 0 0">Type your app’s price above: odds like −115 or +150, a payout like 3x, or a price in cents like 52¢. Add a profit boost if there is one.</p>':'')}
+    ${be?`<div class="wverdict v-${verdict[0]}"><b>${verdict[1]}</b><span>${sgnP(evH)}</span></div>${rough?'<p class="note" style="margin:6px 0 0">This line is far from the books’ number, so the chance is rough.</p>':''}`:(pk==='odds'?'<p class="note" style="margin:8px 0 0">Type your app’s price above: odds like −115 or +150, a payout like 3x, or a price in cents like 52¢. Add a profit boost if there is one.</p>':'')}
     <div class="controls" style="margin-top:12px"><button type="button" class="btn" id="addleg">Add to slip</button></div>`;
     $('#pout2').innerHTML=`    ${cs.length?`${chipRow(cs)}<details class="rsec" data-k="why" style="margin-top:6px"><summary><b>Why these checks</b> <span class="muted">${cs.filter(c=>c.ok).length} of ${cs.length} pass</span></summary><ul class="reasons">${cs.map(c=>`<li><b class="${c.ok?'good':'muted'}">${c.ok?'✓':'✗'} ${esc(c.k)}</b>: ${esc(c.why)}</li>`).join('')}</ul><p class="note">Checks explain a pick. They don’t move the chance above.</p></details>`:''}
     ${R.all.length?`<div class="rsec"><p class="eyebrow">Research <span class="muted">· ${esc(PSTAT[stat]||stat)} · ${more?'More':'Less'} ${line}</span></p>${researchTiles(R,line,more,M.opp)}${researchChart(R,line,more)}<p class="note">Last ${Math.min(12,R.all.length)} games. Green: the pick would have hit. Faded: last season.</p></div>`:''}
@@ -2599,7 +2599,7 @@ function tdFor(id){
   const col=t=>{ const rows=R.filter(r=>r.team===t).sort((a,b)=>b.ch-a.ch), key='td-'+id+'-'+t; if(!rows.length) return '';
     return `<div><h4 class="tdteam">${tchip(t)} ${esc(nick(t))}</h4><ol class="rklist">${showN(key,rows,5).map((r,i)=>`<li class="rkrow" data-rkp="${esc(r.player)}" data-rks="anytime_td" data-rkl=""><span class="rkn">${i+1}</span>
       <div style="min-width:0"><b>${esc(r.player)}</b> <span class="muted">${esc(r.pos)}</span> ${slipBtn({name:r.player,team:r.team,pos:r.pos,gid:r.game_id,stat:'anytime_td',line:0.5,dir:'more'})}<div class="rkpick muted">${tdSub(r)}</div></div><span class="rkp">${pct(r.ch,0)}</span></li>`).join('')}</ol>${moreBtn(key,rows,5,'')}</div>`; };
-  return `<section class="sheet" id="sec-td"><h3>Anytime TD</h3><p class="note">Each side’s likeliest scorers. The big number is the books’ chance with the vig taken out: it beat the hub’s own read on this season’s closing prices, so the hub’s read sits beside it. Not a pick. Tap a player for his game log.</p><div class="tdgrid">${col(g.away)}${col(g.home)}</div></section>`;
+  return `<section class="sheet" id="sec-td"><h3>Anytime TD</h3><div class="tdgrid">${col(g.away)}${col(g.home)}</div></section>`;
 }
 function rankRows(stat,gid){
   const ok=id=>{ const x=slateGame(id); return x&&x.status==='upcoming'&&(!x.kickoff_utc||new Date(x.kickoff_utc)>new Date()); };
@@ -2628,8 +2628,8 @@ function rankSection(){
   const tabs=[['top','Top looks'],...RANK_TABS], st=tabs.some(t=>t[0]===S.rkStat)?S.rkStat:'top', gs=(S.d.slate?.games||[]).filter(g=>g.status==='upcoming'&&(!g.kickoff_utc||new Date(g.kickoff_utc)>new Date()));
   if(S.rkGame&&!gs.some(g=>g.game_id===S.rkGame)) S.rkGame=null;
   const rows=st==='top'?liveHowls().filter(h=>!S.rkGame||h.game_id===S.rkGame).map(h=>({...h,ch:h.p_mkt})):rankRows(st,S.rkGame), key='rk-'+st+'-'+(S.rkGame||'all');
-  const note=st==='top'?'Where the hub’s chance beats the books’ own by the most, strongest first.':st==='anytime_td'?'Everyone with a touchdown price, most likely first. The big number is the books’ chance with the vig taken out (it beat the hub’s own read on this season’s closing prices); the hub’s read sits beside it. Anytime TDs are not picks.':'Every prop the books have posted, ranked by the hub’s chance on its side. Green clears the 2-pick bar.';
-  return `<section class="sheet" id="sec-rank"><h3>Props board</h3><p class="note">${note} Tap one for the full breakdown in the Gunsmith.</p>
+  const note=st==='top'?'':st==='anytime_td'?'Everyone with a touchdown price, most likely first. The big number is the books’ chance with the vig taken out (it beat the hub’s own read on this season’s closing prices); the hub’s read sits beside it. Anytime TDs are not picks.':'Every prop the books have posted, ranked by the hub’s chance on its side. Green clears the 2-pick bar.';
+  return `<section class="sheet" id="sec-rank"><h3>Props board</h3>${note?`<p class="note">${note}</p>`:''}
    <div class="rtabs" role="tablist" aria-label="Show">${tabs.map(([k,l])=>`<button type="button" role="tab" aria-selected="${k===st}" class="${k===st?'on':''}" data-rk="${k}">${l}</button>`).join('')}</div>
    ${gs.length>1?`<div class="gchips">${[['','All games'],...gs.map(g=>[g.game_id,`${g.away} @ ${g.home}`])].map(([id,l])=>`<button type="button" class="gchip${(S.rkGame||'')===id?' on':''}" data-rkg="${id}">${esc(l)}</button>`).join('')}</div>`:''}
    ${rows.length?`<ol class="rklist">${showN(key,rows,10).map(rankRow).join('')}</ol>${moreBtn(key,rows,10,'')}`:`<div class="empty">${st==='top'?'No looks for these games right now. The next update adds them.':'No posted lines for this stat yet. They fill in as the books post them.'}</div>`}</section>`;
@@ -2776,7 +2776,7 @@ function drawSlip(){
       state:states[i],verdict:VSTATE[states[i]][0],pctTxt:l.p==null?'':pct(l.p,0),odds:l.p==null?'':amer(l.p),p:l.p}));
     const all=ps.reduce((a,p)=>a*p,1), kk=Math.max(2,Math.round(1/all)), oddsTxt=all>=.4?`in about ${pct(all,0)} of sims`:`in about 1 of every ${kk} sims`;
     const short=l=>l.kind==='game'?l.name:`${l.name} ${l.dir==='more'?'O':'U'}${l.line} ${SHORTSTAT[l.stat]||(PSTAT[l.stat]||l.stat).toLowerCase()}`;
-    const ms=[...new Set(legs.map(l=>l.matchup).filter(Boolean))], title=`My ${n}-pick`, body=legs.map(l=>`• ${short(l)}${l.p==null?'':` (${pct(l.p,0)})`}`).join('\n');
+    const ms=[...new Set(legs.map(l=>l.matchup).filter(Boolean))], title=`Personal ${n}-pick`, body=legs.map(l=>`• ${short(l)}${l.p==null?'':` (${pct(l.p,0)})`}`).join('\n');
     const post=fitPost([`${title} 🐺\n\n${body}\n\nAll ${n} hit ${oddsTxt}.\nhttps://${SITE}\n#NFL\n21+ · 1-800-GAMBLER`,`${title} 🐺\n\n${body}\n\nAll ${n} hit ${oddsTxt}.\n#NFL\n21+ · 1-800-GAMBLER`,`${title} 🐺\n\n${body}\n21+`]);
     shareCard({spec:{title,sub:ms.length===1?ms[0]:`${ms.length} games`,pill:ready&&mode==='entry'?entryName(k):`${n} picks`,legs:cl,nograde:true},text:title,post},e.currentTarget,drawSlipCard); });
   $('#ps-entry',el)?.addEventListener('change',e=>{ if(e.target.value==='odds') S.slipMode='odds'; else { S.slipMode='entry'; S.entry=e.target.value; if($('#pe')) $('#pe').value=S.entry; } slipSave(); drawSlip(); });
